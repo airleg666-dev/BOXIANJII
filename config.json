@@ -1,0 +1,49 @@
+{
+  "hardware":{
+    "cutMachine-part-1": {
+      "verticalCutModule": {
+        "up_servo_motor": {
+          "port": "COM3",
+          "addr": "1"
+        },
+        "dn_servo_motor": {
+          "port": "COM3",
+          "addr": "2"
+        },
+        "up_stepper_motor": {
+          "port": "COM3",
+          "addr": "3"
+        },
+        "dn_stepper_motor": {
+          "port": "COM3",
+          "addr": "4"
+        }
+      },
+      "rotationalCutModule": {
+        "up_servo_motor": {
+          "port": "COM3",
+          "addr": "5"
+        },
+        "dn_servo_motor": {
+          "port": "COM3",
+          "addr": "6"
+        },
+        "up_stepper_motor": {
+          "port": "COM3",
+          "addr": "7"
+        },
+        "dn_stepper_motor": {
+          "port": "COM3",
+          "addr": "8"
+        },
+        "ro_stepper_motor": {
+          "port": "COM3",
+          "addr": "9"
+        }
+      }
+    },
+    "cutMachine-part-2": {
+
+    }
+  }
+}
