@@ -181,7 +181,7 @@ class StepperMotor(Motor):
 
     def __init__(self, motor_name='MOTOR', port='COM3', addr=0x01):
         super().__init__(motor_name, port, addr)
-        self._target_angle = 0
+        self._target_angle = None
         self.linear_travel = 2.0
         self.basic_offset = 0.0
         self.range = [0.0, 100.0]
@@ -306,9 +306,9 @@ class StepperMotor(Motor):
     def get_angle(self):
         command = bytes([0x04, 0x00, 0x36, 0x00, 0x03])
         recv = self._modbus485.send_command(command)
-        self._logger.info(f'Recv form get pos:{recv.hex()}')
+        # self._logger.info(f'Recv form get pos:{recv.hex()}')
         if len(recv) > 10:
-            print('angle bytes', recv[5:9].hex())
+            # print('angle bytes', recv[5:9].hex())
             pos = int.from_bytes(recv[5:9], 'big')
             d = 1 if recv[4] == 0 else -1
             angle = pos / 65536.0 * 360
@@ -317,6 +317,8 @@ class StepperMotor(Motor):
 
     def get_angle_diff(self):
         angle = self.get_angle()
+        if self._target_angle is None:
+            self._target_angle = angle
         return abs(self._target_angle - angle)
 
     def get_position(self):

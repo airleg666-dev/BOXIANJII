@@ -70,20 +70,16 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
             if 'set_' in name and isinstance(self.__dict__[name], QPushButton):
                 self.__dict__[name].clicked.connect(self.set_motor)
 
-        # self.pushButton_set_pos_1.clicked.connect(self.set_motor)
-
-        #
-        # self.pushButton_process_u_1.clicked.connect(self.set_motor)
+        self.pushButton_process_u_1.clicked.connect(self.rotate_process )
         #
         # self.pushButton_uni_port.clicked.connect(self.uni_port)
         # self.pushButton_connect_all.clicked.connect(self.connect_all)
         #
-        # self.pushButton_start_auto_process_1.clicked.connect(self.start_auto_process_type_1)
-        # self.pushButton_start_auto_process_2.clicked.connect(self.start_auto_process_type_2)
-        # self.pushButton_prepare_auto_process_1.clicked.connect(self.before_auto_process_type_1)
-        # self.pushButton_prepare_auto_process_2.clicked.connect(self.before_auto_process_type_2)
-        #
-        # self.pushButton_start_auto_process_3.clicked.connect(self.auto_process_3)
+        self.pushButton_auto_core_7_1.clicked.connect(self.before_auto_process_core_7)
+        self.pushButton_auto_core_7_2.clicked.connect(self.start_auto_process_core_7)
+
+        self.pushButton_auto_core_24_1.clicked.connect(self.before_auto_process_core_24)
+        self.pushButton_auto_core_24_2.clicked.connect(self.start_auto_process_core_24)
 
     def connect_motor(self, event):
         sender = self.sender()
@@ -100,24 +96,26 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
 
         # 模块
         if sender == self.pushButton_link_2:
-            self.fstenModule.connect_motors(port=port, fst_1_up_addr=int(self.lineEdit_id_7.text()))
-            self.fstenModule.connect_motors(port=port, fst_1_dn_addr=int(self.lineEdit_id_8.text()))
-            self.fstenModule.connect_motors(port=port, fst_2_up_addr=int(self.lineEdit_id_9.text()))
-            self.fstenModule.connect_motors(port=port, fst_2_dn_addr=int(self.lineEdit_id_10.text()))
-            self.fstenModule.connect_motors(port=port, fst_3_up_addr=int(self.lineEdit_id_11.text()))
-            self.fstenModule.connect_motors(port=port, fst_4_dn_addr=int(self.lineEdit_id_12.text()))
+            self.fastenModule.connect_motors(port=port, fst_1_up_addr=int(self.lineEdit_id_7.text()))
+            self.fastenModule.connect_motors(port=port, fst_1_dn_addr=int(self.lineEdit_id_8.text()))
+            self.fastenModule.connect_motors(port=port, fst_2_up_addr=int(self.lineEdit_id_9.text()))
+            self.fastenModule.connect_motors(port=port, fst_2_dn_addr=int(self.lineEdit_id_10.text()))
+            self.fastenModule.connect_motors(port=port, fst_3_up_addr=int(self.lineEdit_id_11.text()))
+            self.fastenModule.connect_motors(port=port, fst_3_dn_addr=int(self.lineEdit_id_12.text()))
 
         # 环切模块
         if sender == self.pushButton_link_3:
-            self.rotationalCutModule.connect_motors(port=port, cut_up_stepper_addr=int(self.lineEdit_id_13.text()))
-            self.rotationalCutModule.connect_motors(port=port, cut_dn_stepper_addr=int(self.lineEdit_id_14.text()))
-            self.rotationalCutModule.connect_motors(port=port, rotate_servo_addr=int(self.lineEdit_id_15.text()))
+            self.rotationalCutModule.connect_motors(port=port, rotate_servo_addr=int(self.lineEdit_id_13.text()))
+            self.rotationalCutModule.connect_motors(port=port, cut_up_stepper_addr=int(self.lineEdit_id_14.text()))
+            self.rotationalCutModule.connect_motors(port=port, cut_dn_stepper_addr=int(self.lineEdit_id_15.text()))
 
         # 纵切模块
         if sender == self.pushButton_link_4:
+            text = self.lineEdit_id_18.text()
+            x = int(self.lineEdit_id_18.text())
             self.verticalCutModule.connect_motors(port=port, up_servo_addr=int(self.lineEdit_id_16.text()))
             self.verticalCutModule.connect_motors(port=port, dn_servo_addr=int(self.lineEdit_id_17.text()))
-            self.verticalCutModule.connect_motors(port=port, up_stepper_port=int(self.lineEdit_id_18.text()))
+            self.verticalCutModule.connect_motors(port=port, up_stepper_addr=int(self.lineEdit_id_18.text()))
             self.verticalCutModule.connect_motors(port=port, dn_stepper_addr=int(self.lineEdit_id_19.text()))
 
     def connect_all(self):
@@ -150,9 +148,9 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
             pos = float(self.lineEdit_t_target_angle_4.text())
             self.transmitModule.set_positions(rgt_stepper_pos=pos)
         elif sender == self.pushButton_set_t_7:
-            self.transmitModule.set_front(speed=100)
+            self.transmitModule.set_front(speed=200)
         elif sender == self.pushButton_set_t_8:
-            self.transmitModule.set_back(speed=100)
+            self.transmitModule.set_back(speed=200)
         elif sender == self.pushButton_set_t_9:
             self.transmitModule.set_stops(up_servo_stop=True, dn_servo_stop=True)
         elif sender == self.pushButton_set_t_10:
@@ -179,6 +177,8 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         elif sender == self.pushButton_set_t_17:
             pos = 5.0
             self.transmitModule.set_positions(rgt_stepper_pos=pos)
+        elif sender == self.pushButton_set_t_18:
+            self.transmitModule.move(millimeter=100, speed=500)
 
         # 固定机构
         if sender == self.pushButton_set_f_1:
@@ -251,11 +251,11 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
             pos = float(self.lineEdit_v_target_angle_2.text())
             self.verticalCutModule.set_positions(dn_stepper_pos=pos)
         elif sender == self.pushButton_set_v_7:
-            pos = float(self.lineEdit_v_target_angle_3.text())
-            self.verticalCutModule.set_positions(up_stepper_pos=pos, dn_stepper_pos=pos, rpm=100)
+            dis = float(self.lineEdit_v_target_angle_3.text())
+            self.verticalCutModule.set_knife_distance(distance=dis, rpm=100)
         elif sender == self.pushButton_set_v_8:
-            pos = float(self.lineEdit_v_target_angle_3.text())
-            self.verticalCutModule.set_positions(up_stepper_pos=pos, dn_stepper_pos=pos, rpm=20)
+            dis = float(self.lineEdit_v_target_angle_3.text())
+            self.verticalCutModule.set_knife_distance(distance=dis, rpm=20)
         elif sender == self.pushButton_set_v_9:
             pos = 5
             self.verticalCutModule.set_positions(up_stepper_pos=pos, dn_stepper_pos=pos, rpm=100)
@@ -291,33 +291,10 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         elif sender == self.pushButton_set_r_9:
             self.rotationalCutModule.set_positions(cut_dn_stepper_pos=5, cut_up_stepper_pos=5)
 
-        # elif sender == self.pushButton_process_u_1:
-        #     rotate_servo_speed = int(self.lineEdit_u_1.text())
-        #     fst_up_pos = float(self.lineEdit_u_2.text())
-        #     fst_dn_pos = float(self.lineEdit_u_3.text())
-        #     outer_diameter = float(self.lineEdit_u_4.text())
-        #     outer_speed = int(self.lineEdit_u_5.text())
-        #     inner_diameter = float(self.lineEdit_u_6.text())
-        #     inner_speed = int(self.lineEdit_u_7.text())
-        #     time_to_sleep = float(self.lineEdit_u_8.text())
-        #     self.unwrapModule.set_positions(fst_up_stepper_pos=fst_up_pos, fst_dn_stepper_pos=fst_dn_pos, wait=True)
-        #     self.unwrapModule.set_speeds(rotate_servo_speed=rotate_servo_speed)
-        #     self.unwrapModule.set_knife_distance(r=outer_diameter, speed=outer_speed, wait=True)
-        #     self.unwrapModule.set_knife_distance(r=inner_diameter, speed=inner_speed, wait=True)
-        #     time.sleep(time_to_sleep)
-        #     self.unwrapModule.set_stops(rotate_servo_stop=True)
-        #     self.unwrapModule.set_knife_distance(r=30, speed=100, wait=True)
-        #     self.unwrapModule.set_knife_distance(r=40, speed=100, wait=False)
-        #     self.unwrapModule.set_positions(fst_up_stepper_pos=fst_dn_pos - 10, fst_dn_stepper_pos=fst_dn_pos - 10,
-        #                                     wait=True)
-        #     self.unwrapModule.set_positions(fst_up_stepper_pos=fst_dn_pos - 20, fst_dn_stepper_pos=fst_dn_pos - 20,
-        #                                     wait=False)
-
     def rotate_process(self):
-        up_level = 20.0
-        dn_level = 20.0
-
         rotate_servo_speed = int(self.lineEdit_u_1.text())
+        dn_level = float(self.lineEdit_u_2.text())
+        up_level = float(self.lineEdit_u_3.text())
         outer_diameter = float(self.lineEdit_u_4.text())
         outer_speed = int(self.lineEdit_u_5.text())
         inner_diameter = float(self.lineEdit_u_6.text())
@@ -340,97 +317,133 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         self.fastenModule.set_dn_level(dn_level - 10)
         self.fastenModule.wait()
 
-    def start_auto_process_type_1(self):  # 24芯
-        t = threading.Thread(target=self.auto_process_type_1)
-        t.start()
+    def rotate_process_x(self, up_level=10.0, dn_level=10.0, outer_diameter=30.0, inner_diameter=25.0):
+        rotate_servo_speed = 1400
+        outer_speed = 140
+        inner_speed = 25
+        time_to_sleep = 3
 
-    def before_auto_process_type_1(self):  # 24芯
-        self.transmitModule.set_positions(lft_stepper_pos=31.0, trs_stepper_pos=32.0, mid_stepper_pos=31.0,
-                                          rgt_stepper_pos=10.0)
+        self.fastenModule.set_up_level(up_level, p1_enable=True, p2_enable=True, p3_enable=False)
+        self.fastenModule.set_dn_level(dn_level, p1_enable=True, p2_enable=True, p3_enable=False)
+        self.fastenModule.wait()
+
+        self.rotationalCutModule.set_speeds(rotate_servo_speed)
+        self.rotationalCutModule.set_knife_distance(r=outer_diameter, speed=outer_speed, wait=True)
+        self.rotationalCutModule.set_knife_distance(r=inner_diameter, speed=inner_speed, wait=True)
+        time.sleep(time_to_sleep)
+        self.rotationalCutModule.set_stops(rotate_servo_stop=True)
+        self.rotationalCutModule.set_knife_distance(r=30, speed=100, wait=True)
+        self.rotationalCutModule.set_knife_distance(r=40, speed=100, wait=False)
+
+        self.fastenModule.set_up_level(up_level - 10, p1_enable=True, p2_enable=True, p3_enable=False)
+        # self.fastenModule.set_dn_level(dn_level - 10, p1_enable=True, p2_enable=True, p3_enable=False)
+        self.fastenModule.wait()
+
+    def vertical_process_x(self, up_level=10.0, dn_level=10.0, distance=20.0, length=10.0, speed=100, stop=False):
+        v_servo_speed = 2200
+
+        self.fastenModule.set_up_level(up_level, p1_enable=False, p2_enable=True, p3_enable=True)
+        self.fastenModule.set_dn_level(dn_level, p1_enable=False, p2_enable=True, p3_enable=True)
+        self.fastenModule.wait()
+
+        self.verticalCutModule.set_speeds(up_servo_speed=v_servo_speed, dn_servo_speed=v_servo_speed)
+        self.verticalCutModule.set_knife_distance(distance, rpm=20, wait=True)
+        self.transmit_cable(speed=speed, millimeter=length)
+
+        if stop:
+            self.verticalCutModule.set_stops(up_servo_stop=True, dn_servo_stop=True)
+
+    def transmit_cable(self, speed=100, millimeter=100.0):
+        self.acq_angle_timer.stop()
+        self.transmitModule.move(speed=speed, millimeter=millimeter)
+        self.acq_angle_timer.start()
+
+    # 准备阶段， 目标让中间固定机构夹住线，准备完成后可以开始第一次环切
+    def before_auto_process_core_7(self):  # 7芯
+        pos = 26
+        self.transmitModule.set_positions(lft_stepper_pos=pos, mid_stepper_pos=pos, rgt_stepper_pos=pos,
+                                          trs_stepper_pos=15)
         self.transmitModule.set_stops(up_servo_stop=True, dn_servo_stop=True)
-        self.unwrapModule.set_positions(fst_up_stepper_pos=30, fst_dn_stepper_pos=30)
-        self.verticalCutModule.set_knife_distance(distance=50, rpm=50, wait=True)
+        self.fastenModule.set_up_level(20)
+        self.fastenModule.set_dn_level(20)
+        self.rotationalCutModule.set_positions(cut_up_stepper_pos=5, cut_dn_stepper_pos=5)
+        self.verticalCutModule.set_knife_distance(distance=40, rpm=50, wait=True)
 
         time.sleep(5)
 
         # 送线 58cm
-        self.transmitModule.set_front(speed=100, millimeter=600)
+        self.transmitModule.set_front(speed=250, millimeter=600)
 
         # 接住右端线缆
-        self.transmitModule.set_positions(rgt_stepper_pos=31.5, wait=True)
+        self.transmitModule.set_positions(rgt_stepper_pos=pos, wait=True)
 
-        self.transmitModule.set_front(speed=100, millimeter=200 + 0)
+    def start_auto_process_core_7(self):  # 24芯
+        t = threading.Thread(target=self.auto_process_core_7)
+        t.start()
 
-    def auto_process_type_1(self):  # 24芯
-        self.pushButton_start_auto_process_1.setEnabled(False)
+    def auto_process_core_7(self):  # 24芯
+        # self.pushButton_start_auto_process_1.setEnabled(False)
 
-        # inner_diameter = 15.2 + 0.05
-        # outer_diameter = 22
-        # fst_up_pos = 54
-        # fst_dn_pos = 53
-        # self.unwrapModule.set_positions(fst_up_stepper_pos=fst_up_pos, fst_dn_stepper_pos=fst_dn_pos, wait=True)
-        # self.unwrapModule.set_speeds(rotate_servo_speed=1800)
-        # self.unwrapModule.set_knife_distance(r=outer_diameter, speed=100, wait=True)
-        # self.unwrapModule.set_knife_distance(r=inner_diameter, speed=25, wait=True)
-        # time.sleep(3)
-        # self.unwrapModule.set_stops(rotate_servo_stop=True)
-        #
-        # self.unwrapModule.set_positions(fst_up_stepper_pos=35, fst_dn_stepper_pos=35, wait=True)
-        # self.transmitModule.set_positions(trs_stepper_pos=34.5, wait=True)
-        # self.transmitModule.set_back(speed=50, millimeter=50)
-        # self.transmitModule.set_positions(trs_stepper_pos=32, wait=False)
-        # self.unwrapModule.set_knife_distance(35, wait=True)
-        # self.transmitModule.set_front(speed=50, millimeter=50)
-        # return
+        v_servo_speed = 2000
 
         print('正在切第一刀')
-        # 切第一刀 深度 15.2 切到屏蔽层
-        inner_diameter = 15.2 + 0.05 - 1.6
-        outer_diameter = 22
-        self.unwrapModule.cut_once(fst_up_pos=54, fst_dn_pos=53, outer_diameter=outer_diameter,
-                                   inner_diameter=inner_diameter)
-        # return
-        print('正在送线')
+        # 切第一刀 深度 15.2 切到内护套
+        inner_diameter = 15.0
+        outer_diameter = 22.0
+        self.rotate_process_x(up_level=27.5, dn_level=27, inner_diameter=inner_diameter, outer_diameter=outer_diameter)
+
+        print('正在进线')
         # 送线 10cm
-        self.transmitModule.set_front(speed=100, millimeter=80)
+        self.transmitModule.set_front(speed=120, millimeter=100)
 
         print('正在切第二刀')
         # 切第二刀 深度 16.7 切断铠,切到内护套
-        inner_diameter = 16.5 - 1
-        outer_diameter = 22
-        self.unwrapModule.cut_once(fst_up_pos=54, fst_dn_pos=53, outer_diameter=outer_diameter,
-                                   inner_diameter=inner_diameter)
+        inner_diameter = 16.0
+        outer_diameter = 22.0
+        self.rotate_process_x(up_level=27.5, dn_level=27, inner_diameter=inner_diameter, outer_diameter=outer_diameter)
 
-        print('正在送线')
-        # 送线 5cm
-        self.transmitModule.set_front(speed=100, millimeter=50)
+        print('正在进线')
+        # 送线 3cm
+        self.transmitModule.set_front(speed=100, millimeter=30)
+
+        print('正在切第三刀')
+        # 切第三刀 切到屏蔽层
+        inner_diameter = 17.0
+        outer_diameter = 22.0
+        self.rotate_process_x(up_level=27.5, dn_level=27, inner_diameter=inner_diameter, outer_diameter=outer_diameter)
+
+        print('正在进线')
+        # 送线 3cm
+        self.transmitModule.set_front(speed=100, millimeter=30)
 
         print('正在切第四刀')
-        # 切第四刀 深度 17.8 保留铠
-        inner_diameter = 17.8 + 0.15 - 0.5
+        # 切第四刀 保留铠
+        inner_diameter = 19.5
         outer_diameter = 22
-        self.unwrapModule.cut_once(fst_up_pos=54, fst_dn_pos=53, outer_diameter=outer_diameter,
-                                   inner_diameter=inner_diameter)
+        self.rotate_process_x(up_level=27.5, dn_level=27, inner_diameter=inner_diameter, outer_diameter=outer_diameter)
 
-        print('正在退线')
-        # 回线 23cm // 环切到纵切的距离
-        self.transmitModule.set_back(speed=100, millimeter=230)
+        print('正在进线')
+        # 环切切刀到纵切切刀距离 236mm - 已经送线的距离 --------------------------------------------------------------
+        trs = 236 - 100 - 30 - 30
+        if trs > 0:
+            self.transmitModule.set_front(speed=100, millimeter=trs)
+        else:
+            self.transmitModule.set_back(speed=100, millimeter=trs)
 
         print('正在纵切第一刀')
         # 纵切第一刀 18.8, 保留铠
         self.verticalCutModule.set_knife_distance(22, rpm=60, wait=True)
         distance = 18.9 - 0.5
-        self.verticalCutModule.set_speeds(up_servo_speed=2500, dn_servo_speed=2500)
+        self.verticalCutModule.set_speeds(up_servo_speed=v_servo_speed, dn_servo_speed=v_servo_speed)
         self.verticalCutModule.set_knife_distance(distance, rpm=20, wait=True)
 
-        print('正在退线')
-        # 回线 5cm
-        self.transmitModule.set_back(speed=50, millimeter=50)
+        print('正在送线')
+        self.transmitModule.set_front(speed=100, millimeter=100)
 
         print('正在纵切第二刀')
         # 纵切第二刀 18， 去掉铠
         distance = 18 - 1
-        self.verticalCutModule.set_speeds(up_servo_speed=2500, dn_servo_speed=2500)
+        self.verticalCutModule.set_speeds(up_servo_speed=v_servo_speed, dn_servo_speed=v_servo_speed)
         self.verticalCutModule.set_knife_distance(distance, rpm=20, wait=True)
 
         print('正在退线')
@@ -440,7 +453,7 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         print('正在纵切第二刀')
         # 纵切第二刀 18， 去掉铠
         distance = 15.8 - 0.5
-        self.verticalCutModule.set_speeds(up_servo_speed=2500, dn_servo_speed=2500)
+        self.verticalCutModule.set_speeds(up_servo_speed=v_servo_speed, dn_servo_speed=v_servo_speed)
         self.verticalCutModule.set_knife_distance(distance, rpm=20, wait=True)
 
         self.transmitModule.set_back(speed=10, millimeter=50)
@@ -451,168 +464,117 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         self.verticalCutModule.set_knife_distance(30)
         self.transmitModule.set_back(speed=200, millimeter=350)
 
-        self.pushButton_start_auto_process_1.setEnabled(True)
+        # self.pushButton_start_auto_process_1.setEnabled(True)
 
         return 0
 
-    def start_auto_process_type_2(self):
-        t = threading.Thread(target=self.auto_process_type_2)
+    def before_auto_process_core_24(self):  # 7芯
+        pos = 20
+        self.transmitModule.set_positions(lft_stepper_pos=pos, mid_stepper_pos=pos, rgt_stepper_pos=pos,
+                                          trs_stepper_pos=pos)
+        self.transmitModule.set_stops(up_servo_stop=True, dn_servo_stop=True)
+        self.fastenModule.set_up_level(10)
+        self.fastenModule.set_dn_level(20, p2_enable=False, p3_enable=False)
+        self.rotationalCutModule.set_positions(cut_up_stepper_pos=5, cut_dn_stepper_pos=5)
+
+        self.verticalCutModule.set_knife_distance(distance=50, rpm=100, wait=True)
+        self.rotationalCutModule.set_knife_distance(r=50, speed=100, wait=True)
+
+        self.transmitModule.set_positions(lft_stepper_pos=pos, mid_stepper_pos=pos, rgt_stepper_pos=pos,
+                                          trs_stepper_pos=pos, wait=True)
+
+        # 送线
+        self.transmit_cable(speed=400, millimeter=500)
+
+        self.fastenModule.set_dn_level(30, p3_enable=False)
+
+        # //
+        self.start_auto_process_core_24()
+
+    def start_auto_process_core_24(self):  # 24芯
+        t = threading.Thread(target=self.auto_process_core_24)
         t.start()
 
-    def before_auto_process_type_2(self):
-        self.transmitModule.set_positions(lft_stepper_pos=33.5, trs_stepper_pos=34.0, mid_stepper_pos=33.5,
-                                          rgt_stepper_pos=20.0)
-        self.transmitModule.set_stops(up_servo_stop=True, dn_servo_stop=True)
-        self.unwrapModule.set_positions(fst_up_stepper_pos=30, fst_dn_stepper_pos=30)
-        self.verticalCutModule.set_knife_distance(distance=30, rpm=30, wait=True)
+    def auto_process_core_24(self):  # 24芯
+        self.pushButton_auto_core_24_2.setEnabled(False)
 
-    def auto_process_type_2(self):
-        length1 = 150  # 150
-        length2 = 0
-        length3 = 30
-        length4 = 30
-
-        self.pushButton_start_auto_process_2.setEnabled(False)
-        print('正在送线')
-        # 送线 58cm
-        self.transmitModule.set_front(speed=250, millimeter=580)
-
-        # 接住右端线缆
-        self.transmitModule.set_positions(rgt_stepper_pos=33.6, wait=True)
-
-        print('正在送线')
-        # 送线 30cm
-        # self.transmitModule.set_front(speed=250, millimeter=300)
-        self.transmitModule.set_front(speed=200, millimeter=300)
+        v_servo_speed = 2000
+        start_position = self.transmitModule.get_position()
 
         print('正在切第一刀')
-        # 切第一刀 深度 9.7, 切透内护套
-        inner_diameter = 9.7
-        outer_diameter = 16.5
-        self.unwrapModule.cut_once(fst_up_pos=56, fst_dn_pos=55, outer_diameter=outer_diameter,
-                                   inner_diameter=inner_diameter)
+        # 切第一刀 几乎切透内护套
+        inner_diameter = 15.0
+        outer_diameter = 22.0
+        self.rotate_process_x(up_level=27, dn_level=30, inner_diameter=inner_diameter, outer_diameter=outer_diameter)
 
-        print('正在送线')
-        # 送线 15cm， 这部分之后是内护套
-        self.transmitModule.set_front(speed=100, millimeter=length1)
+        print('正在进线')
+        # 送线 10cm
+        self.transmit_cable(speed=400, millimeter=100)
 
         print('正在切第二刀')
-        # 切第二刀 深度 10.7, 切到内护套，切破屏蔽层
-        inner_diameter = 10.7
-        outer_diameter = 16.5
-        self.unwrapModule.cut_once(fst_up_pos=56, fst_dn_pos=55, outer_diameter=outer_diameter,
-                                   inner_diameter=inner_diameter)
+        # 切第二刀 几乎切透内护套
+        inner_diameter = 15.0
+        outer_diameter = 22.0
+        self.rotate_process_x(up_level=27, dn_level=30, inner_diameter=inner_diameter, outer_diameter=outer_diameter)
 
-        if length2 > 0:
-            print('正在送线')
-            # 送线 15cm， 这部分之后是内护套
-            self.transmitModule.set_front(speed=100, millimeter=length2)
-
-            print('正在切第三刀')
-            # 切第二刀 深度 10.7, 切到内护套，切破屏蔽层
-            inner_diameter = 10.7
-            outer_diameter = 16.5
-            self.unwrapModule.cut_once(fst_up_pos=56, fst_dn_pos=55, outer_diameter=outer_diameter,
-                                       inner_diameter=inner_diameter)
-
-        print('正在送线')
+        print('正在进线')
         # 送线 3cm
-        self.transmitModule.set_front(speed=100, millimeter=length3)
+        self.transmit_cable(speed=400, millimeter=30)
+
+        print('正在切第三刀')
+        # 切第三刀 切到屏蔽层
+        inner_diameter = 16.0
+        outer_diameter = 22.0
+        self.rotate_process_x(up_level=27, dn_level=30, inner_diameter=inner_diameter, outer_diameter=outer_diameter)
+
+        print('正在进线')
+        # 送线 3cm
+        self.transmit_cable(speed=400, millimeter=30)
+        self.fastenModule.set_dn_level(30)
 
         print('正在切第四刀')
-        # 切第四刀 深度 11.6, 切到屏蔽层，未切透
-        inner_diameter = 11.6
-        outer_diameter = 16.5
-        self.unwrapModule.cut_once(fst_up_pos=56, fst_dn_pos=55, outer_diameter=outer_diameter,
-                                   inner_diameter=inner_diameter)
+        # 切第四刀 保留铠
+        inner_diameter = 19.3
+        outer_diameter = 22
+        self.rotate_process_x(up_level=27, dn_level=30, inner_diameter=inner_diameter, outer_diameter=outer_diameter)
 
-        print('正在送线')
-        # 送线 3cm
-        self.transmitModule.set_front(speed=100, millimeter=length4)
+        print('正在进线')
+        # 环切切刀到纵切切刀距离 236mm - 已经送线的距离 --------------------------------------------------------------
+        current_position = self.transmitModule.get_position()
+        trs = 236 - (current_position - start_position)
+        self.transmit_cable(speed=400, millimeter=trs)
 
-        print('正在切第五刀')
-        # 切第五刀 深度 15.0, 切到铠，没切破
-        inner_diameter = 15.0
-        outer_diameter = 16.5
-        self.unwrapModule.cut_once(fst_up_pos=56, fst_dn_pos=55, outer_diameter=outer_diameter,
-                                   inner_diameter=inner_diameter)
-
-        self.unwrapModule.set_knife_distance(r=50, wait=True)
-        # self.unwrapModule.set_positions(fst_up_stepper_pos=35, fst_dn_stepper_pos=55)
-
-        print('正在退线')
-        # 回线 23cm // 环切到纵切的距离
-        self.transmitModule.set_back(speed=100, millimeter=233)
+        self.verticalCutModule.set_knife_distance(24, rpm=120, wait=True)
 
         print('正在纵切第一刀')
-        # 纵切第一刀 15.8， 切到铠，没切破
-        distance = 15.8
-        self.verticalCutModule.set_speeds(up_servo_speed=2500, dn_servo_speed=2500)
-        self.verticalCutModule.set_knife_distance(distance, rpm=20, wait=True)
-
-        print('正在退线')
-        # 回线 3cm
-        self.transmitModule.set_back(speed=25, millimeter=length4)
+        # 纵切第一刀 18.8, 保留铠
+        distance = 16.0
+        self.vertical_process_x(27, 29, distance, 100, speed=100, stop=False)
 
         print('正在纵切第二刀')
-        # 纵切第一刀 12.0， 切到屏蔽层，未切透
-        distance = 12.0
-        self.verticalCutModule.set_speeds(up_servo_speed=2500, dn_servo_speed=2500)
-        self.verticalCutModule.set_knife_distance(distance, rpm=5, wait=True)
+        distance = 17.0
+        self.vertical_process_x(27, 29, distance, 30, speed=100, stop=False)
 
-        print('正在退线')
-        self.transmitModule.set_back(speed=25, millimeter=length3)
+        print('正在纵切第三刀')
+        distance = 18.4
+        self.vertical_process_x(27, 29, distance, 30, speed=100, stop=True)
 
-        print('正在纵切第二刀')
-        # 纵切第一刀 10.6 切到内护套，切破屏蔽层
-        distance = 10.6
-        self.verticalCutModule.set_speeds(up_servo_speed=2500, dn_servo_speed=2500)
-        self.verticalCutModule.set_knife_distance(distance, rpm=5, wait=True)
+        self.verticalCutModule.set_knife_distance(distance=50, rpm=100)
+        self.fastenModule.set_up_level(10)
+        self.fastenModule.set_dn_level(10)
 
-        print('正在退线')
-        self.transmitModule.set_back(speed=10, millimeter=length2 + length1)
+        self.pushButton_auto_core_24_2.setEnabled(True)
 
-        # self.transmitModule.set_back(speed=10, millimeter=100)
-        # self.verticalCutModule.set_knife_distance(10, rpm=5, wait=True)
-        # self.transmitModule.set_front(speed=10, millimeter=100)
-        # self.verticalCutModule.set_knife_distance(9, rpm=5, wait=True)
-        # self.transmitModule.set_back(speed=10, millimeter=100)
-
-        print('停止运行')
-        self.verticalCutModule.set_knife_distance(30)
-        self.verticalCutModule.set_stops(up_servo_stop=True, dn_servo_stop=True)
-        self.transmitModule.set_back(speed=200, transmit_time=30)
-
-        self.pushButton_start_auto_process_2.setEnabled(True)
-
-    def auto_process_3(self):
-        inner_diameter = 15.2 + 0.05
-        outer_diameter = 22
-        fst_up_pos = 54
-        fst_dn_pos = 53
-        self.unwrapModule.set_positions(fst_up_stepper_pos=fst_up_pos, fst_dn_stepper_pos=fst_dn_pos, wait=True)
-        self.unwrapModule.set_speeds(rotate_servo_speed=1800)
-        self.unwrapModule.set_knife_distance(r=outer_diameter, speed=100, wait=True)
-        self.unwrapModule.set_knife_distance(r=inner_diameter, speed=25, wait=True)
-        time.sleep(3)
-        self.unwrapModule.set_stops(rotate_servo_stop=True)
-
-        self.transmitModule.set_positions(trs_stepper_pos=34.5, wait=True)
-        self.transmitModule.set_back(speed=50, millimeter=50)
-
-        # self.unwrapModule.set_knife_distance(r=30, speed=100, wait=True)
-        # self.unwrapModule.set_knife_distance(r=40, speed=100, wait=False)
-        # self.unwrapModule.set_positions(fst_up_stepper_pos=fst_dn_pos - 10, fst_dn_stepper_pos=fst_dn_pos - 10, wait=True)
-        # self.unwrapModule.set_positions(fst_up_stepper_pos=fst_dn_pos - 20, fst_dn_stepper_pos=fst_dn_pos - 20, wait=False)
+        return 0
 
     def acq_info(self):
         al = self.transmitModule.get_angles()
         self.lineEdit_t_angle_1.setText(f'{al[0] / 90.0:.2f}mm({al[0]:.1f}°)')
-        self.lineEdit_t_angle_2.setText(f'{al[1] / 146.34:.2f}mm({al[1]:.1f}°)')
-        self.lineEdit_t_angle_3.setText(f'{al[2] / 90.0:.2f}mm({al[2]:.1f}°)')
-        self.lineEdit_t_angle_4.setText(f'{al[3] / 90.0:.2f}mm({al[3]:.1f}°)')
+        self.lineEdit_t_angle_2.setText(f'{al[3] / 138.5:.2f}mm({al[3]:.1f}°)')
+        self.lineEdit_t_angle_3.setText(f'{al[1] / 90.0:.2f}mm({al[1]:.1f}°)')
+        self.lineEdit_t_angle_4.setText(f'{al[2] / 90.0:.2f}mm({al[2]:.1f}°)')
 
-        self.label_140.setText(f'PCNT:{al[4]}')
+        self.label_140.setText(f'PCNT:{al[4]}, {al[4] / 5720.23:.2f}mm')
 
         al = self.fastenModule.get_angles()
         self.lineEdit_f_angle_1.setText(f'{al[0] / 180.0:.2f}mm({al[0]:.1f}°)')

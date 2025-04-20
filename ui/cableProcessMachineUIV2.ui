@@ -1331,8 +1331,8 @@
      <widget class="QGroupBox" name="groupBox_3">
       <property name="geometry">
        <rect>
-        <x>20</x>
-        <y>460</y>
+        <x>930</x>
+        <y>470</y>
         <width>891</width>
         <height>431</height>
        </rect>
@@ -2027,7 +2027,7 @@
         <rect>
          <x>20</x>
          <y>250</y>
-         <width>691</width>
+         <width>721</width>
          <height>41</height>
         </rect>
        </property>
@@ -2106,7 +2106,7 @@
            </font>
           </property>
           <property name="text">
-           <string>33.5</string>
+           <string>18</string>
           </property>
          </widget>
         </item>
@@ -2131,7 +2131,7 @@
         <rect>
          <x>20</x>
          <y>310</y>
-         <width>691</width>
+         <width>725</width>
          <height>41</height>
         </rect>
        </property>
@@ -2210,7 +2210,7 @@
            </font>
           </property>
           <property name="text">
-           <string>33.5</string>
+           <string>10</string>
           </property>
          </widget>
         </item>
@@ -2235,7 +2235,7 @@
         <rect>
          <x>20</x>
          <y>190</y>
-         <width>691</width>
+         <width>721</width>
          <height>41</height>
         </rect>
        </property>
@@ -2314,7 +2314,7 @@
            </font>
           </property>
           <property name="text">
-           <string>33.5</string>
+           <string>10</string>
           </property>
          </widget>
         </item>
@@ -2339,7 +2339,7 @@
         <rect>
          <x>20</x>
          <y>370</y>
-         <width>691</width>
+         <width>725</width>
          <height>41</height>
         </rect>
        </property>
@@ -2418,7 +2418,7 @@
            </font>
           </property>
           <property name="text">
-           <string>33.0</string>
+           <string>10</string>
           </property>
          </widget>
         </item>
@@ -2441,9 +2441,9 @@
       <widget class="QLabel" name="label_140">
        <property name="geometry">
         <rect>
-         <x>200</x>
+         <x>170</x>
          <y>20</y>
-         <width>291</width>
+         <width>511</width>
          <height>39</height>
         </rect>
        </property>
@@ -2459,8 +2459,8 @@
       <widget class="QLineEdit" name="lineEdit_t_target_angle_5">
        <property name="geometry">
         <rect>
-         <x>730</x>
-         <y>280</y>
+         <x>750</x>
+         <y>270</y>
          <width>120</width>
          <height>31</height>
         </rect>
@@ -2477,14 +2477,14 @@
         </font>
        </property>
        <property name="text">
-        <string>0</string>
+        <string>17</string>
        </property>
       </widget>
       <widget class="QLabel" name="label_190">
        <property name="geometry">
         <rect>
-         <x>730</x>
-         <y>230</y>
+         <x>750</x>
+         <y>220</y>
          <width>131</width>
          <height>39</height>
         </rect>
@@ -2515,7 +2515,7 @@
        <property name="geometry">
         <rect>
          <x>730</x>
-         <y>70</y>
+         <y>50</y>
          <width>131</width>
          <height>41</height>
         </rect>
@@ -2528,7 +2528,7 @@
        <property name="geometry">
         <rect>
          <x>730</x>
-         <y>130</y>
+         <y>90</y>
          <width>131</width>
          <height>41</height>
         </rect>
@@ -2540,8 +2540,8 @@
       <widget class="QPushButton" name="pushButton_set_t_10">
        <property name="geometry">
         <rect>
-         <x>730</x>
-         <y>320</y>
+         <x>750</x>
+         <y>310</y>
          <width>121</width>
          <height>41</height>
         </rect>
@@ -2553,7 +2553,7 @@
       <widget class="QPushButton" name="pushButton_set_t_11">
        <property name="geometry">
         <rect>
-         <x>730</x>
+         <x>750</x>
          <y>370</y>
          <width>121</width>
          <height>41</height>
@@ -2563,12 +2563,25 @@
         <string>退开</string>
        </property>
       </widget>
+      <widget class="QPushButton" name="pushButton_set_t_18">
+       <property name="geometry">
+        <rect>
+         <x>730</x>
+         <y>130</y>
+         <width>131</width>
+         <height>41</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>进20mm</string>
+       </property>
+      </widget>
      </widget>
      <widget class="QGroupBox" name="groupBox_8">
       <property name="geometry">
        <rect>
-        <x>940</x>
-        <y>460</y>
+        <x>20</x>
+        <y>470</y>
         <width>891</width>
         <height>431</height>
        </rect>
@@ -2586,7 +2599,7 @@
         </rect>
        </property>
        <property name="currentIndex">
-        <number>0</number>
+        <number>1</number>
        </property>
        <widget class="QWidget" name="tab_5">
         <attribute name="title">
@@ -2658,7 +2671,7 @@
              </font>
             </property>
             <property name="text">
-             <string>1800</string>
+             <string>1200</string>
             </property>
            </widget>
           </item>
@@ -3014,7 +3027,7 @@
              </font>
             </property>
             <property name="text">
-             <string>9.8</string>
+             <string>15</string>
             </property>
            </widget>
           </item>
@@ -3098,7 +3111,7 @@
              </font>
             </property>
             <property name="text">
-             <string>3</string>
+             <string>4</string>
             </property>
            </widget>
           </item>
@@ -3158,7 +3171,7 @@
              </font>
             </property>
             <property name="text">
-             <string>16.5</string>
+             <string>22</string>
             </property>
            </widget>
           </item>
@@ -3242,7 +3255,7 @@
              </font>
             </property>
             <property name="text">
-             <string>1800</string>
+             <string>1200</string>
             </property>
            </widget>
           </item>
@@ -3259,18 +3272,6 @@
          </property>
          <layout class="QHBoxLayout" name="horizontalLayout_44">
           <item>
-           <widget class="QLabel" name="label_142">
-            <property name="font">
-             <font>
-              <pointsize>20</pointsize>
-             </font>
-            </property>
-            <property name="text">
-             <string>下压紧步进</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QLabel" name="label_143">
             <property name="font">
              <font>
@@ -3278,7 +3279,7 @@
              </font>
             </property>
             <property name="text">
-             <string>深度</string>
+             <string>下压</string>
             </property>
            </widget>
           </item>
@@ -3302,7 +3303,7 @@
              </font>
             </property>
             <property name="text">
-             <string>55.0</string>
+             <string>26</string>
             </property>
            </widget>
           </item>
@@ -3319,18 +3320,6 @@
          </property>
          <layout class="QHBoxLayout" name="horizontalLayout_46">
           <item>
-           <widget class="QLabel" name="label_146">
-            <property name="font">
-             <font>
-              <pointsize>20</pointsize>
-             </font>
-            </property>
-            <property name="text">
-             <string>上压紧步进</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QLabel" name="label_147">
             <property name="font">
              <font>
@@ -3338,7 +3327,7 @@
              </font>
             </property>
             <property name="text">
-             <string>深度</string>
+             <string>上抬</string>
             </property>
            </widget>
           </item>
@@ -3362,7 +3351,7 @@
              </font>
             </property>
             <property name="text">
-             <string>56.0</string>
+             <string>29.5</string>
             </property>
            </widget>
           </item>
@@ -4064,9 +4053,9 @@
       <widget class="QLabel" name="label_188">
        <property name="geometry">
         <rect>
-         <x>740</x>
-         <y>70</y>
-         <width>111</width>
+         <x>730</x>
+         <y>60</y>
+         <width>131</width>
          <height>39</height>
         </rect>
        </property>
@@ -4100,7 +4089,7 @@
         </font>
        </property>
        <property name="text">
-        <string>0</string>
+        <string>20</string>
        </property>
       </widget>
       <widget class="QLineEdit" name="lineEdit_f_target_angle_8">
@@ -4124,15 +4113,15 @@
         </font>
        </property>
        <property name="text">
-        <string>0</string>
+        <string>30</string>
        </property>
       </widget>
       <widget class="QLabel" name="label_189">
        <property name="geometry">
         <rect>
-         <x>740</x>
-         <y>250</y>
-         <width>111</width>
+         <x>730</x>
+         <y>240</y>
+         <width>141</width>
          <height>39</height>
         </rect>
        </property>
@@ -4685,37 +4674,11 @@
      <attribute name="title">
       <string>流程控制</string>
      </attribute>
-     <widget class="QPushButton" name="pushButton_start_auto_process_1">
+     <widget class="QPushButton" name="pushButton_auto_core_7_2">
       <property name="geometry">
        <rect>
-        <x>60</x>
-        <y>270</y>
-        <width>231</width>
-        <height>91</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>开始切线-24芯</string>
-      </property>
-     </widget>
-     <widget class="QPushButton" name="pushButton_prepare_auto_process_1">
-      <property name="geometry">
-       <rect>
-        <x>60</x>
-        <y>160</y>
-        <width>231</width>
-        <height>91</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>准备-24芯</string>
-      </property>
-     </widget>
-     <widget class="QPushButton" name="pushButton_start_auto_process_2">
-      <property name="geometry">
-       <rect>
-        <x>700</x>
-        <y>270</y>
+        <x>50</x>
+        <y>200</y>
         <width>231</width>
         <height>91</height>
        </rect>
@@ -4724,11 +4687,11 @@
        <string>开始切线-7芯</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_prepare_auto_process_2">
+     <widget class="QPushButton" name="pushButton_auto_core_7_1">
       <property name="geometry">
        <rect>
-        <x>700</x>
-        <y>160</y>
+        <x>50</x>
+        <y>90</y>
         <width>231</width>
         <height>91</height>
        </rect>
@@ -4737,17 +4700,30 @@
        <string>准备-7芯</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_start_auto_process_3">
+     <widget class="QPushButton" name="pushButton_auto_core_24_1">
       <property name="geometry">
        <rect>
-        <x>60</x>
-        <y>380</y>
+        <x>340</x>
+        <y>90</y>
         <width>231</width>
         <height>91</height>
        </rect>
       </property>
       <property name="text">
-       <string>24芯-功能2</string>
+       <string>准备-24芯</string>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="pushButton_auto_core_24_2">
+      <property name="geometry">
+       <rect>
+        <x>340</x>
+        <y>200</y>
+        <width>231</width>
+        <height>91</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>开始切线-24芯</string>
       </property>
      </widget>
     </widget>
