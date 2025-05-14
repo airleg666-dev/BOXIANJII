@@ -4,11 +4,12 @@ from PyQt5.QtGui import *
 from PyQt5.QtWidgets import QApplication, QMainWindow, QWidget, QDialog, QFileDialog, QPushButton, QLabel
 from PyQt5.QtCore import QTimer
 import threading
+import inspect
 import sys
 
 from ui.cableProcessMachineUIV2 import Ui_MainWindow
 from cableProcessMachineModules import *
-import inspect
+# from resources.res import *
 
 
 # build cmd : pyinstaller.exe -w -F .\cableUnwrapMachine.py
@@ -22,6 +23,9 @@ def list_com_ports():
 
     # 遍历并打印每个端口的信息
     for port in ports:
+        if 'CH340' in port.description:
+            return [port.device]
+
         available_ports.append(port.device)
         print(f"设备: {port.device} - 名称: {port.name} - 描述: {port.description}")
 
@@ -43,6 +47,8 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
     def __init__(self):
         super(MainWindowV2, self).__init__()
         self.setupUi(self)
+
+        self.layoutWidget5.raise_()
 
         com_ports = list_com_ports()
         if len(com_ports) > 0:
@@ -70,16 +76,18 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
             if 'set_' in name and isinstance(self.__dict__[name], QPushButton):
                 self.__dict__[name].clicked.connect(self.set_motor)
 
-        self.pushButton_process_u_1.clicked.connect(self.rotate_process )
+        self.pushButton_process_u_1.clicked.connect(self.rotate_process)
+
+        self.connect_all()
         #
         # self.pushButton_uni_port.clicked.connect(self.uni_port)
         # self.pushButton_connect_all.clicked.connect(self.connect_all)
         #
-        self.pushButton_auto_core_7_1.clicked.connect(self.before_auto_process_core_7)
-        self.pushButton_auto_core_7_2.clicked.connect(self.start_auto_process_core_7)
+        # self.pushButton_auto_core_7_1.clicked.connect(self.before_auto_process_core_7)
+        # self.pushButton_auto_core_7_2.clicked.connect(self.start_auto_process_core_7)
 
-        self.pushButton_auto_core_24_1.clicked.connect(self.before_auto_process_core_24)
-        self.pushButton_auto_core_24_2.clicked.connect(self.start_auto_process_core_24)
+        # self.pushButton_auto_core_24_1.clicked.connect(self.before_auto_process_core_24)
+        # self.pushButton_auto_core_24_2.clicked.connect(self.start_auto_process_core_24)
 
     def connect_motor(self, event):
         sender = self.sender()
@@ -129,13 +137,13 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         print(f'Button {sender.text()} was clicked')
 
         # 传送模块
-        if sender == self.pushButton_set_t_1:
-            speed = int(self.lineEdit_t_speed_3.text())
-            self.transmitModule.set_speeds(up_servo_speed=speed)
-        elif sender == self.pushButton_set_t_2:
-            speed = int(self.lineEdit_t_speed_4.text())
-            self.transmitModule.set_speeds(dn_servo_speed=speed)
-        elif sender == self.pushButton_set_t_3:
+        # if sender == self.pushButton_set_t_1:
+        #     speed = int(self.lineEdit_t_speed_3.text())
+        #     self.transmitModule.set_speeds(up_servo_speed=speed)
+        # if sender == self.pushButton_set_t_2:
+        #     speed = int(self.lineEdit_t_speed_4.text())
+        #     self.transmitModule.set_speeds(dn_servo_speed=speed)
+        if sender == self.pushButton_set_t_3:
             pos = float(self.lineEdit_t_target_angle_1.text())
             self.transmitModule.set_positions(lft_stepper_pos=pos)
         elif sender == self.pushButton_set_t_4:
@@ -162,9 +170,11 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
             self.transmitModule.set_positions(lft_stepper_pos=pos, mid_stepper_pos=pos, rgt_stepper_pos=pos,
                                               trs_stepper_pos=pos)
         elif sender == self.pushButton_set_t_12:
-            self.transmitModule.set_stops(up_servo_stop=True)
+            speed = int(self.lineEdit_t_speed_3.text())
+            self.transmitModule.set_speeds(up_servo_speed=-speed, dn_servo_speed=speed)
         elif sender == self.pushButton_set_t_13:
-            self.transmitModule.set_stops(dn_servo_stop=True)
+            speed = int(self.lineEdit_t_speed_3.text())
+            self.transmitModule.set_speeds(up_servo_speed=speed, dn_servo_speed=-speed)
         elif sender == self.pushButton_set_t_14:
             pos = 5.0
             self.transmitModule.set_positions(lft_stepper_pos=pos)
@@ -377,6 +387,8 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         # 接住右端线缆
         self.transmitModule.set_positions(rgt_stepper_pos=pos, wait=True)
 
+        self.start_auto_process_core_7()
+
     def start_auto_process_core_7(self):  # 24芯
         t = threading.Thread(target=self.auto_process_core_7)
         t.start()
@@ -468,7 +480,7 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
 
         return 0
 
-    def before_auto_process_core_24(self):  # 7芯
+    def before_auto_process_core_24(self):  # 24芯
         pos = 20
         self.transmitModule.set_positions(lft_stepper_pos=pos, mid_stepper_pos=pos, rgt_stepper_pos=pos,
                                           trs_stepper_pos=pos)
@@ -609,7 +621,7 @@ if __name__ == "__main__":
 
     main_window = MainWindowV2()
     # main_window.showFullScreen()
-    main_window.tabWidget.setCurrentIndex(0)
+    main_window.tabWidget.setCurrentIndex(2)
     main_window.show()
 
     sys.exit(app.exec_())

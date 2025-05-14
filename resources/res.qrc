@@ -1,0 +1,8 @@
+<RCC>
+  <qresource prefix="res">
+    <file>wire_2.png</file>
+    <file>bk.png</file>
+    <file>logo.jpg</file>
+    <file>wire.png</file>
+  </qresource>
+</RCC>
