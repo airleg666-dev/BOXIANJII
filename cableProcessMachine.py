@@ -12,7 +12,7 @@ from cableProcessMachineModules import *
 # from resources.res import *
 
 
-# build cmd : pyinstaller.exe -w -F .\cableUnwrapMachine.py
+# build cmd : pyinstaller.exe -w -F .\cableProcessMachine.py
 
 # 5个伺服， 14个步进， 19个485接口
 
@@ -79,6 +79,8 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         self.pushButton_process_u_1.clicked.connect(self.rotate_process)
 
         self.connect_all()
+
+        self.pushButton_auto_process.clicked.connect(self.auto_process)
         #
         # self.pushButton_uni_port.clicked.connect(self.uni_port)
         # self.pushButton_connect_all.clicked.connect(self.connect_all)
@@ -328,8 +330,8 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         self.fastenModule.wait()
 
     def rotate_process_x(self, up_level=10.0, dn_level=10.0, outer_diameter=30.0, inner_diameter=25.0):
-        rotate_servo_speed = 1400
-        outer_speed = 140
+        rotate_servo_speed = 1200
+        outer_speed = 100
         inner_speed = 25
         time_to_sleep = 3
 
@@ -350,14 +352,15 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         self.fastenModule.wait()
 
     def vertical_process_x(self, up_level=10.0, dn_level=10.0, distance=20.0, length=10.0, speed=100, stop=False):
-        v_servo_speed = 2200
+        v_servo_speed = 1800
 
-        self.fastenModule.set_up_level(up_level, p1_enable=False, p2_enable=True, p3_enable=True)
+        self.fastenModule.set_up_level(up_level, p1_enable=False, p2_enable=True, p3_enable=False)
         self.fastenModule.set_dn_level(dn_level, p1_enable=False, p2_enable=True, p3_enable=True)
         self.fastenModule.wait()
 
         self.verticalCutModule.set_speeds(up_servo_speed=v_servo_speed, dn_servo_speed=v_servo_speed)
-        self.verticalCutModule.set_knife_distance(distance, rpm=20, wait=True)
+        # self.verticalCutModule.set_knife_distance(25.0, rpm=100.0, wait=True)
+        self.verticalCutModule.set_knife_distance(distance, rpm=10.0, wait=True)
         self.transmit_cable(speed=speed, millimeter=length)
 
         if stop:
@@ -367,6 +370,97 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         self.acq_angle_timer.stop()
         self.transmitModule.move(speed=speed, millimeter=millimeter)
         self.acq_angle_timer.start()
+
+    def auto_process(self):
+        wire_type = self.comboBox_wire_type.currentText()
+
+        print(wire_type)
+
+        fe_length = self.doubleSpinBox_fe.value() * 10.0  # mm
+        cu_length = self.doubleSpinBox_cu.value() * 10.0
+        no_length = self.doubleSpinBox_no.value() * 10.0
+        wire_length = self.spinBox_wire.value() * 10.0
+
+        wire_length = 300.0
+
+
+        t_pos = 20
+        outer_diameter = 22.0
+        inner_diameter_1 = 12.0
+        inner_diameter_2 = 13.5 + 0.3
+        inner_diameter_3 = 16.5 + 0.3
+        inner_diameter_4 = 25.0
+
+        ro_up_level = 31.5
+        ro_dn_level = 31.5
+
+        ve_up_level = 31.5
+        ve_dn_level = 31.5
+        ve_distance_1 = 12.9
+        ve_distance_2 = 12.0
+
+        if wire_type == '7芯 4mm²线缆':
+            t_pos = 21
+
+            outer_diameter = 22.0
+            inner_diameter_1 = 14.2
+            inner_diameter_2 = 14.9
+            inner_diameter_3 = 17.5
+
+            ro_up_level = 25.0
+            ro_dn_level = 30.0
+
+            ve_up_level = 26.0
+            ve_dn_level = 29.0
+            ve_distance_1 = 14.2 - 1.0
+            ve_distance_2 = 17.5
+            ve_speed = 10.0
+        else:
+            return
+
+        self.fastenModule.set_up_level(10)
+        self.fastenModule.set_dn_level(10)
+        self.transmitModule.set_positions(lft_stepper_pos=t_pos, mid_stepper_pos=t_pos, rgt_stepper_pos=t_pos, trs_stepper_pos=t_pos, wait=True)
+
+        self.transmit_cable(millimeter=370, speed=400)
+        self.fastenModule.set_dn_level(30.0, p1_enable=True, p2_enable=True, p3_enable=False)
+
+        self.transmit_cable(millimeter=160, speed=400)
+        self.fastenModule.set_dn_level(30.0, p1_enable=True, p2_enable=True, p3_enable=True)
+
+        t_len = wire_length - 236.0
+
+        self.transmit_cable(millimeter=t_len, speed=400)
+
+        # 环切第一刀
+        self.rotate_process_x(up_level=ro_up_level, dn_level=ro_dn_level, inner_diameter=inner_diameter_1, outer_diameter=outer_diameter)
+
+        self.transmit_cable(millimeter=cu_length, speed=150)
+
+        # 环切第二刀 切刀屏蔽层
+        self.rotate_process_x(up_level=ro_up_level, dn_level=ro_dn_level, inner_diameter=inner_diameter_2, outer_diameter=outer_diameter)
+
+        self.transmit_cable(millimeter=fe_length, speed=150)
+
+        # 环切第三刀 切到铠
+        self.rotate_process_x(up_level=ro_up_level, dn_level=ro_dn_level, inner_diameter=inner_diameter_3, outer_diameter=outer_diameter)
+
+        # 准备开始纵切
+        self.transmitModule.move(millimeter=-(fe_length + cu_length + t_len), speed=200)
+
+        self.verticalCutModule.set_knife_distance(25.0, rpm=100.0, wait=True)
+
+        self.vertical_process_x(up_level=ve_up_level, dn_level=ve_dn_level, distance=ve_distance_1, length=wire_length, speed=ve_speed, stop=False)
+
+        self.vertical_process_x(up_level=ve_up_level, dn_level=ve_dn_level, distance=ve_distance_2, length=fe_length, speed=ve_speed * 5, stop=True)
+
+        pos = 5
+        self.transmitModule.set_positions(lft_stepper_pos=pos, mid_stepper_pos=pos, rgt_stepper_pos=pos, trs_stepper_pos=pos)
+        self.fastenModule.set_up_level(pos)
+        self.fastenModule.set_dn_level(pos)
+        self.rotationalCutModule.set_knife_distance(40.0)
+        self.verticalCutModule.set_knife_distance(40.0)
+
 
     # 准备阶段， 目标让中间固定机构夹住线，准备完成后可以开始第一次环切
     def before_auto_process_core_7(self):  # 7芯

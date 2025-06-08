@@ -24,7 +24,7 @@
      <rect>
       <x>0</x>
       <y>0</y>
-      <width>1920</width>
+      <width>1940</width>
       <height>1080</height>
      </rect>
     </property>
@@ -36,11 +36,17 @@
     </property>
     <property name="font">
      <font>
-      <pointsize>15</pointsize>
+      <pointsize>20</pointsize>
      </font>
     </property>
     <property name="currentIndex">
-     <number>1</number>
+     <number>2</number>
+    </property>
+    <property name="iconSize">
+     <size>
+      <width>20</width>
+      <height>20</height>
+     </size>
     </property>
     <widget class="QWidget" name="tab">
      <attribute name="title">
@@ -4178,7 +4184,7 @@
      <attribute name="title">
       <string>流程控制</string>
      </attribute>
-     <widget class="QPushButton" name="pushButton_auto_core">
+     <widget class="QPushButton" name="pushButton_auto_process">
       <property name="geometry">
        <rect>
         <x>790</x>
@@ -4207,9 +4213,9 @@
      <widget class="QWidget" name="layoutWidget_48">
       <property name="geometry">
        <rect>
-        <x>380</x>
+        <x>360</x>
         <y>370</y>
-        <width>169</width>
+        <width>181</width>
         <height>124</height>
        </rect>
       </property>
@@ -4235,17 +4241,23 @@
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_6">
          <item>
-          <widget class="QSpinBox" name="spinBox">
+          <widget class="QDoubleSpinBox" name="doubleSpinBox_fe">
            <property name="font">
             <font>
              <pointsize>40</pointsize>
             </font>
            </property>
+           <property name="decimals">
+            <number>1</number>
+           </property>
            <property name="maximum">
-            <number>10</number>
+            <double>5.000000000000000</double>
+           </property>
+           <property name="singleStep">
+            <double>0.500000000000000</double>
            </property>
            <property name="value">
-            <number>2</number>
+            <double>2.000000000000000</double>
            </property>
           </widget>
          </item>
@@ -4287,7 +4299,7 @@
      <widget class="QLabel" name="label_10">
       <property name="geometry">
        <rect>
-        <x>1700</x>
+        <x>1710</x>
         <y>0</y>
         <width>211</width>
         <height>61</height>
@@ -4343,10 +4355,10 @@
         </widget>
        </item>
        <item>
-        <widget class="QComboBox" name="comboBox">
+        <widget class="QComboBox" name="comboBox_wire_type">
          <property name="font">
           <font>
-           <pointsize>20</pointsize>
+           <pointsize>30</pointsize>
           </font>
          </property>
          <item>
@@ -4388,7 +4400,7 @@
         <widget class="QComboBox" name="comboBox_5">
          <property name="font">
           <font>
-           <pointsize>20</pointsize>
+           <pointsize>30</pointsize>
           </font>
          </property>
          <item>
@@ -4430,7 +4442,7 @@
         <widget class="QComboBox" name="comboBox_3">
          <property name="font">
           <font>
-           <pointsize>20</pointsize>
+           <pointsize>30</pointsize>
           </font>
          </property>
          <item>
@@ -4469,9 +4481,9 @@
      <widget class="QWidget" name="layoutWidget_49">
       <property name="geometry">
        <rect>
-        <x>550</x>
+        <x>540</x>
         <y>370</y>
-        <width>169</width>
+        <width>181</width>
         <height>124</height>
        </rect>
       </property>
@@ -4497,17 +4509,23 @@
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_7">
          <item>
-          <widget class="QSpinBox" name="spinBox_2">
+          <widget class="QDoubleSpinBox" name="doubleSpinBox_cu">
            <property name="font">
             <font>
              <pointsize>40</pointsize>
             </font>
            </property>
+           <property name="decimals">
+            <number>1</number>
+           </property>
            <property name="maximum">
-            <number>10</number>
+            <double>5.000000000000000</double>
+           </property>
+           <property name="singleStep">
+            <double>0.500000000000000</double>
            </property>
            <property name="value">
-            <number>2</number>
+            <double>2.000000000000000</double>
            </property>
           </widget>
          </item>
@@ -4538,7 +4556,7 @@
        <rect>
         <x>720</x>
         <y>370</y>
-        <width>169</width>
+        <width>203</width>
         <height>124</height>
        </rect>
       </property>
@@ -4564,17 +4582,23 @@
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_8">
          <item>
-          <widget class="QSpinBox" name="spinBox_3">
+          <widget class="QDoubleSpinBox" name="doubleSpinBox_no">
            <property name="font">
             <font>
              <pointsize>40</pointsize>
             </font>
            </property>
+           <property name="decimals">
+            <number>1</number>
+           </property>
            <property name="maximum">
-            <number>10</number>
+            <double>5.000000000000000</double>
+           </property>
+           <property name="singleStep">
+            <double>0.500000000000000</double>
            </property>
            <property name="value">
-            <number>1</number>
+            <double>1.000000000000000</double>
            </property>
           </widget>
          </item>
@@ -4631,11 +4655,14 @@
        <item>
         <layout class="QHBoxLayout" name="horizontalLayout_9">
          <item>
-          <widget class="QSpinBox" name="spinBox_4">
+          <widget class="QSpinBox" name="spinBox_wire">
            <property name="font">
             <font>
              <pointsize>40</pointsize>
             </font>
+           </property>
+           <property name="minimum">
+            <number>30</number>
            </property>
            <property name="maximum">
             <number>300</number>
@@ -4644,7 +4671,7 @@
             <number>5</number>
            </property>
            <property name="value">
-            <number>210</number>
+            <number>30</number>
            </property>
           </widget>
          </item>
@@ -4673,11 +4700,14 @@
      <widget class="QLabel" name="label_bk">
       <property name="geometry">
        <rect>
-        <x>-10</x>
+        <x>0</x>
         <y>-9</y>
-        <width>1931</width>
+        <width>1940</width>
         <height>991</height>
        </rect>
+      </property>
+      <property name="focusPolicy">
+       <enum>Qt::ClickFocus</enum>
       </property>
       <property name="text">
        <string/>
@@ -4690,7 +4720,7 @@
       </property>
      </widget>
      <zorder>label_bk</zorder>
-     <zorder>pushButton_auto_core</zorder>
+     <zorder>pushButton_auto_process</zorder>
      <zorder>pushButton_auto_core_2</zorder>
      <zorder>layoutWidget_48</zorder>
      <zorder>pushButton_auto_core_3</zorder>
@@ -5525,7 +5555,7 @@
      <x>0</x>
      <y>0</y>
      <width>1920</width>
-     <height>36</height>
+     <height>31</height>
     </rect>
    </property>
   </widget>

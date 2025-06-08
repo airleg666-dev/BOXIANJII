@@ -349,7 +349,7 @@ class RotationalCutModule:
                 self.cut_up_stepper.basic_offset = 5.90
             if cut_dn_stepper_addr:
                 self.cut_dn_stepper = StepperMotor('RO-CUT DN STEPPER', port, cut_dn_stepper_addr)
-                self.cut_dn_stepper.basic_offset = 5.30
+                self.cut_dn_stepper.basic_offset = 5.20
             if rotate_servo_addr:
                 self.rotate_servo = ServoMotor('RO-RO SERVO', port, rotate_servo_addr)
 

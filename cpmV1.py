@@ -10,7 +10,7 @@ from ui.cutModuleTest import Ui_MainWindow
 from cpmmV1 import *
 import inspect
 
-# build cmd : pyinstaller.exe -w -F .\cableUnwrapMachine.py
+# build cmd : pyinstaller.exe -w -F .\cpmV1.py
 
 
 def get_variable_name(var):
