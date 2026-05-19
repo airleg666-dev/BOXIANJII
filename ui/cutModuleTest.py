@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+port = 'COM4'  # 改为实际的端口号# -*- coding: utf-8 -*-
 
 # Form implementation generated from reading ui file 'cutModuleTest.ui'
 #

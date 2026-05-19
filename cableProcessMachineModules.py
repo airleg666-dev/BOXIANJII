@@ -23,22 +23,22 @@ class TransmitModule:
             if lft_stepper_addr:
                 self.lft_stepper_motor = StepperMotor('TR-LFT STEPPER', port, lft_stepper_addr)
                 self.lft_stepper_motor.linear_travel = 4.0
-                self.lft_stepper_motor.basic_offset = 0.5
+                self.lft_stepper_motor.basic_offset = 0.5 - 0.5
                 self.lft_stepper_motor.range = [0, 25.0]
             if mid_stepper_addr:
                 self.mid_stepper_motor = StepperMotor('TR-MID STEPPER', port, mid_stepper_addr)
                 self.mid_stepper_motor.linear_travel = 4.0
-                self.mid_stepper_motor.basic_offset = 5.60
+                self.mid_stepper_motor.basic_offset = 5.60 - 5.6
                 self.mid_stepper_motor.range = [0, 25.0]
             if rgt_stepper_addr:
                 self.rgt_stepper_motor = StepperMotor('TR-RGT STEPPER', port, rgt_stepper_addr)
                 self.rgt_stepper_motor.linear_travel = 4.0
-                self.rgt_stepper_motor.basic_offset = 5.20
+                self.rgt_stepper_motor.basic_offset = 5.20 - 5.2
                 self.rgt_stepper_motor.range = [0, 25.0]
             if trs_stepper_addr:
                 self.trs_stepper_motor = StepperMotor('TR-TRS STEPPER', port, trs_stepper_addr)
                 self.trs_stepper_motor.linear_travel = 2.6
-                self.trs_stepper_motor.basic_offset = 5.80
+                self.trs_stepper_motor.basic_offset = 5.80 - 5.8
                 self.trs_stepper_motor.range = [0, 25.0]
 
     def set_speeds(self, up_servo_speed=None, dn_servo_speed=None, lft_stepper_speed=None, mid_stepper_speed=None,
@@ -59,13 +59,17 @@ class TransmitModule:
     def set_positions(self, lft_stepper_pos=None, mid_stepper_pos=None,
                       rgt_stepper_pos=None, trs_stepper_pos=None, wait=False):
         if self.lft_stepper_motor and lft_stepper_pos:
-            self.lft_stepper_motor.set_target_pos(lft_stepper_pos, 100, 1)
+            self.lft_stepper_motor.set_target_pos(lft_stepper_pos, 200, 1)
+            time.sleep(0.2)
         if self.mid_stepper_motor and mid_stepper_pos:
-            self.mid_stepper_motor.set_target_pos(mid_stepper_pos, 100, 1)
+            self.mid_stepper_motor.set_target_pos(mid_stepper_pos, 200, 1)
+            time.sleep(0.2)
         if self.rgt_stepper_motor and rgt_stepper_pos:
-            self.rgt_stepper_motor.set_target_pos(rgt_stepper_pos, 100, 1)
+            self.rgt_stepper_motor.set_target_pos(rgt_stepper_pos, 200, 1)
+            time.sleep(0.2)
         if self.trs_stepper_motor and trs_stepper_pos:
-            self.trs_stepper_motor.set_target_pos(trs_stepper_pos, 100, 1)
+            self.trs_stepper_motor.set_target_pos(trs_stepper_pos, 200, 1)
+            time.sleep(0.2)
 
         if wait:
             if self.lft_stepper_motor and lft_stepper_pos:
@@ -99,87 +103,108 @@ class TransmitModule:
             self.set_stops(up_servo_stop=True, dn_servo_stop=True)
         if millimeter:
             current_p_cnt = self.up_servo_motor.get_abs_position()
-            target_p_cnt = current_p_cnt + millimeter * -5720.23
+            target_p_cnt = current_p_cnt + millimeter * -(5720.23 - 77.63)
             while current_p_cnt > target_p_cnt:
                 time.sleep(0.05)
                 current_p_cnt = self.up_servo_motor.get_abs_position()
             self.set_stops(up_servo_stop=True, dn_servo_stop=True)
 
     def set_back(self, speed=100, transmit_time=None, millimeter=None):
-        self.set_speeds(up_servo_speed=speed, dn_servo_speed=-speed)
+        self.set_speeds(up_servo_speed=speed, dn_servo_speed=speed)
         if transmit_time:
             time.sleep(transmit_time)
             self.set_stops(up_servo_stop=True, dn_servo_stop=True)
         if millimeter:
             current_p_cnt = self.up_servo_motor.get_abs_position()
-            target_p_cnt = current_p_cnt - millimeter * -5720.23
+            target_p_cnt = current_p_cnt - millimeter * -(5720.23 - 77.63)
             while current_p_cnt < target_p_cnt:
                 time.sleep(0.05)
                 current_p_cnt = self.up_servo_motor.get_abs_position()
             self.set_stops(up_servo_stop=True, dn_servo_stop=True)
 
-    def move(self, millimeter, speed=100, tolerance_mm=2, max_adjustments=3):
-        PULSE_PER_MM = 5720.23  # 脉冲数/毫米
+    def move(self, millimeter, speed=100, tolerance_mm=1.5, max_adjustments=9-4):
+        millimeter = millimeter * -1.0
+
+        # ========== 常量与参数初始化 ==========
+        PULSE_PER_MM = 5720.23 - 77.63
         TOLERANCE_PULSE = tolerance_mm * PULSE_PER_MM
-        SPEED_THRESHOLD = 2  # 速度阈值(脉冲/单位时间)
+        SPEED_THRESHOLD = 50
+        DECELERATION_FACTOR = 5
         MAX_ADJUSTMENTS = max_adjustments
 
-        current_p = self.up_servo_motor.get_abs_position()
-        target_p = current_p - millimeter * PULSE_PER_MM
+        initial_p = self.up_servo_motor.get_abs_position()
+        current_p = initial_p
+        # 目标位置计算逻辑（保持不变，验证值已匹配设定距离）
+        target_p = current_p + millimeter * PULSE_PER_MM
         adjustment_count = 0
         last_direction = None
         prev_error = float('inf')
-        stable_counter = 0  # 新增稳定计数器
+        stable_counter = 0
 
         try:
             while adjustment_count <= MAX_ADJUSTMENTS:
                 # 获取实时状态
                 current_p = self.up_servo_motor.get_abs_position()
                 current_speed = self.up_servo_motor.get_speed()
+                # 误差定义：目标-当前，正数=需增大脉冲（反转），负数=需减小脉冲（正转）
                 error = target_p - current_p
+                # 已移动距离（正数=向目标移动，负数=反向移动）
+                moved_mm = (current_p - initial_p) / PULSE_PER_MM
 
-                # 双重条件停止判断
+                # 停止条件
                 if abs(error) <= TOLERANCE_PULSE and abs(current_speed) <= SPEED_THRESHOLD:
                     self.set_stops(up_servo_stop=True, dn_servo_stop=True)
-                    return
+                    break
 
-                # 误差趋势监测
-                if abs(error) >= abs(prev_error):
+                # 误差趋势监测（仅误差增大超5%计数，减小则重置）
+                error_increase_ratio = abs(error) / abs(prev_error) if abs(prev_error) != 0 else 1
+                if error_increase_ratio > 1.05:
                     adjustment_count += 1
                     if adjustment_count > MAX_ADJUSTMENTS:
                         break
+                else:
+                    adjustment_count = 0  # 误差减小/稳定，重置计数
 
-                # 动态速度控制
-                new_direction = 'backward' if error > 0 else 'forward'
-                speed_ratio = min(1.0, abs(error) / (10 * TOLERANCE_PULSE))  # 动态减速系数
+                # ========== 核心修正：误差与速度方向的映射逻辑（彻底颠倒）==========
+                new_direction = 'forward' if error > 0 else 'backward'  # forward=反转（脉冲增大），backward=正转（脉冲减小）
+                speed_ratio = min(1.0, abs(error) / (DECELERATION_FACTOR * TOLERANCE_PULSE))
                 dynamic_speed = int(speed * speed_ratio)
 
-                # 方向或速度变化时更新控制
-                if new_direction != last_direction or dynamic_speed != current_speed:
-                    if new_direction == 'forward':
-                        self.set_speeds(up_servo_speed=-dynamic_speed,
-                                        dn_servo_speed=dynamic_speed)
-                    else:
-                        self.set_speeds(up_servo_speed=dynamic_speed,
-                                        dn_servo_speed=-dynamic_speed)
+                if new_direction == 'forward':
+                    up_servo_speed = dynamic_speed  # 反转：up正速度→脉冲增大
+                    dn_servo_speed = -dynamic_speed  # 反转：dn负速度→脉冲增大
+                else:
+                    up_servo_speed = -dynamic_speed  # 正转：up负速度→脉冲减小
+                    dn_servo_speed = dynamic_speed  # 正转：dn正速度→脉冲减小
+
+                # 更新电机参数（仅方向/速度变化时）
+                if new_direction != last_direction or up_servo_speed != current_speed or dn_servo_speed != current_speed:
+                    self.set_speeds(up_servo_speed=up_servo_speed, dn_servo_speed=dn_servo_speed)
                     last_direction = new_direction
 
-                # 稳定状态检测（新增）
-                if abs(error) < TOLERANCE_PULSE * 1.5:  # 进入预稳定区
+                # 稳定计数器（预稳定区减速/制动）
+                if abs(error) < TOLERANCE_PULSE * 1.5:
                     stable_counter += 1
-                    if stable_counter > 5:  # 连续5个周期未达标则主动制动
+                    if stable_counter >= 3:
+                        # 预稳定区减速至20%（同步保持速度符号）
+                        decel_up_speed = int(up_servo_speed * 0.2)
+                        decel_dn_speed = int(dn_servo_speed * 0.2)
+                        self.set_speeds(up_servo_speed=decel_up_speed, dn_servo_speed=decel_dn_speed)
+                    if stable_counter > 5:
                         self.set_speeds(up_servo_speed=0, dn_servo_speed=0)
                 else:
                     stable_counter = 0
 
                 prev_error = error
-                time.sleep(0.05)  # 保持高采样率
+                time.sleep(0.05)
+
         finally:
+            # 无论如何最终都停机（原始代码就有两次保险停机，这里保留）
             self.set_stops(up_servo_stop=True, dn_servo_stop=True)
-            # 最终位置校验（新增）
-            # final_error = target_p - self.up_servo_motor.get_abs_position()
-            # if abs(final_error) > TOLERANCE_PULSE:
-            #     raise PositionError(f"最终定位误差 {final_error / PULSE_PER_MM}mm 超出允许范围")
+
+        # 原函数返回日志文件名，现日志已删除，可根据需要决定返回什么
+        # 如果你的其他代码依赖返回值，建议改为返回实际移动距离或误差
+        return None
 
     def get_angles(self):
         angles = [0 if not self.lft_stepper_motor else self.lft_stepper_motor.get_angle(),
@@ -190,7 +215,7 @@ class TransmitModule:
         return angles
 
     def get_position(self):
-        return self.dn_servo_motor.get_abs_position() / 5720.23
+        return self.dn_servo_motor.get_abs_position() / ( 5720.23 - 77.63 )
 
     def get_currents(self):
         currents = [0 if not self.lft_stepper_motor else self.lft_stepper_motor.get_current(),
@@ -203,124 +228,6 @@ class TransmitModule:
         speeds = [0 if not self.up_servo_motor else self.up_servo_motor.get_speed(),
                   0 if not self.dn_servo_motor else self.dn_servo_motor.get_speed()]
         return speeds
-
-
-# 固定机构
-class FastenModule:
-
-    def __init__(self):
-        self.fst_1_up_stepper = None  # 左上
-        self.fst_1_dn_stepper = None  # 左下
-        self.fst_2_up_stepper = None  # 左上
-        self.fst_2_dn_stepper = None  # 左下
-        self.fst_3_up_stepper = None  # 左上
-        self.fst_3_dn_stepper = None  # 左下
-
-    def connect_motors(self, port=None, fst_1_up_addr=None, fst_1_dn_addr=None, fst_2_up_addr=None, fst_2_dn_addr=None,
-                       fst_3_up_addr=None, fst_3_dn_addr=None, ):
-        if port:
-            if fst_1_up_addr:
-                self.fst_1_up_stepper = StepperMotor('FST-1-UP', port, fst_1_up_addr)
-                self.fst_1_up_stepper.basic_offset = 6.1
-                self.fst_1_up_stepper.range = [0, 25]
-            if fst_1_dn_addr:
-                self.fst_1_dn_stepper = StepperMotor('FST-1-DN', port, fst_1_dn_addr)
-                self.fst_1_dn_stepper.basic_offset = 6.1
-            if fst_2_up_addr:
-                self.fst_2_up_stepper = StepperMotor('FST-2-UP', port, fst_2_up_addr)
-                self.fst_2_up_stepper.basic_offset = 5.0
-            if fst_2_dn_addr:
-                self.fst_2_dn_stepper = StepperMotor('FST-2-DN', port, fst_2_dn_addr)
-                self.fst_2_dn_stepper.basic_offset = 5.3
-            if fst_3_up_addr:
-                self.fst_3_up_stepper = StepperMotor('FST-3-UP', port, fst_3_up_addr)
-                self.fst_3_up_stepper.basic_offset = 4.7
-            if fst_3_dn_addr:
-                self.fst_3_dn_stepper = StepperMotor('FST-3-DN', port, fst_3_dn_addr)
-                self.fst_3_dn_stepper.basic_offset = 6.0
-
-    def set_up_level(self, up_level, p1_enable=True, p2_enable=True, p3_enable=True):
-        if self.fst_1_up_stepper and p1_enable:
-            self.fst_1_up_stepper.set_target_pos(up_level - self.fst_1_up_stepper.basic_offset, rpm=200, abs_mode=1)
-        if self.fst_2_up_stepper and p2_enable:
-            self.fst_2_up_stepper.set_target_pos(up_level - self.fst_2_up_stepper.basic_offset, rpm=200, abs_mode=1)
-        if self.fst_3_up_stepper and p3_enable:
-            self.fst_3_up_stepper.set_target_pos(up_level - self.fst_3_up_stepper.basic_offset, rpm=200, abs_mode=1)
-
-    def set_dn_level(self, dn_level, p1_enable=True, p2_enable=True, p3_enable=True):
-        if self.fst_1_dn_stepper and p1_enable:
-            self.fst_1_dn_stepper.set_target_pos(dn_level - self.fst_1_dn_stepper.basic_offset, rpm=200, abs_mode=1)
-        if self.fst_2_dn_stepper and p2_enable:
-            self.fst_2_dn_stepper.set_target_pos(dn_level - self.fst_2_dn_stepper.basic_offset, rpm=200, abs_mode=1)
-        if self.fst_3_dn_stepper and p3_enable:
-            self.fst_3_dn_stepper.set_target_pos(dn_level - self.fst_3_dn_stepper.basic_offset, rpm=200, abs_mode=1)
-
-    def wait(self):
-        if self.fst_1_up_stepper:
-            self.fst_1_up_stepper.wait()
-        if self.fst_1_dn_stepper:
-            self.fst_1_dn_stepper.wait()
-        if self.fst_2_up_stepper:
-            self.fst_2_up_stepper.wait()
-        if self.fst_2_dn_stepper:
-            self.fst_2_dn_stepper.wait()
-        if self.fst_3_up_stepper:
-            self.fst_3_up_stepper.wait()
-        if self.fst_3_dn_stepper:
-            self.fst_3_dn_stepper.wait()
-
-    def set_positions(self, fst_1_up_pos=None, fst_1_dn_pos=None, fst_2_up_pos=None, fst_2_dn_pos=None,
-                      fst_3_up_pos=None, fst_3_dn_pos=None, rpm=100, wait=False):
-        if self.fst_1_up_stepper and fst_1_up_pos:
-            self.fst_1_up_stepper.set_target_pos(fst_1_up_pos, rpm, 1)
-        if self.fst_1_dn_stepper and fst_1_dn_pos:
-            self.fst_1_dn_stepper.set_target_pos(fst_1_dn_pos, rpm, 1)
-        if self.fst_2_up_stepper and fst_2_up_pos:
-            self.fst_2_up_stepper.set_target_pos(fst_2_up_pos, rpm, 1)
-        if self.fst_2_dn_stepper and fst_2_dn_pos:
-            self.fst_2_dn_stepper.set_target_pos(fst_2_dn_pos, rpm, 1)
-        if self.fst_3_up_stepper and fst_3_up_pos:
-            self.fst_3_up_stepper.set_target_pos(fst_3_up_pos, rpm, 1)
-        if self.fst_3_dn_stepper and fst_3_dn_pos:
-            self.fst_3_dn_stepper.set_target_pos(fst_3_dn_pos, rpm, 1)
-
-        if wait:
-            if self.fst_1_up_stepper and fst_1_up_pos:
-                self.fst_1_up_stepper.wait()
-            if self.fst_1_dn_stepper and fst_1_dn_pos:
-                self.fst_1_dn_stepper.wait()
-            if self.fst_2_up_stepper and fst_2_up_pos:
-                self.fst_2_up_stepper.wait()
-            if self.fst_2_dn_stepper and fst_2_dn_pos:
-                self.fst_2_dn_stepper.wait()
-            if self.fst_3_up_stepper and fst_3_up_pos:
-                self.fst_3_up_stepper.wait()
-            if self.fst_3_dn_stepper and fst_3_dn_pos:
-                self.fst_3_dn_stepper.wait()
-
-    def set_stops(self, fst_1_up_stop=None, fst_1_dn_stop=None, fst_2_up_stop=None, fst_2_dn_stop=None, fst_3_up_stop=None,
-                  fst_3_dn_stop=None):
-        if self.fst_1_up_stepper and fst_1_up_stop:
-            self.fst_1_up_stepper.set_stop()
-        if self.fst_1_dn_stepper and fst_1_dn_stop:
-            self.fst_1_dn_stepper.set_stop()
-        if self.fst_2_up_stepper and fst_2_up_stop:
-            self.fst_2_up_stepper.set_stop()
-        if self.fst_2_dn_stepper and fst_2_dn_stop:
-            self.fst_2_dn_stepper.set_stop()
-        if self.fst_3_up_stepper and fst_3_up_stop:
-            self.fst_3_up_stepper.set_stop()
-        if self.fst_3_dn_stepper and fst_3_dn_stop:
-            self.fst_3_dn_stepper.set_stop()
-
-    def get_angles(self):
-        angles = [0 if not self.fst_1_up_stepper else self.fst_1_up_stepper.get_angle(),
-                  0 if not self.fst_1_dn_stepper else self.fst_1_dn_stepper.get_angle(),
-                  0 if not self.fst_2_up_stepper else self.fst_2_up_stepper.get_angle(),
-                  0 if not self.fst_2_dn_stepper else self.fst_2_dn_stepper.get_angle(),
-                  0 if not self.fst_3_up_stepper else self.fst_3_up_stepper.get_angle(),
-                  0 if not self.fst_3_dn_stepper else self.fst_3_dn_stepper.get_angle()]
-        return angles
 
 
 class RotationalCutModule:
@@ -394,57 +301,64 @@ class RotationalCutModule:
         speeds = [0 if not self.rotate_servo else self.rotate_servo.get_speed()]
         return speeds
 
-
 class VerticalCutModule:
 
     def __init__(self):
         self.up_servo_motor = None
-        self.dn_servo_motor = None
+        # self.dn_servo_motor = None
         self.up_stepper_motor = None
         self.dn_stepper_motor = None
 
-    def connect_motors(self, port=None, up_servo_addr=None, dn_servo_addr=None, up_stepper_addr=None,
-                       dn_stepper_addr=None):
+    # def connect_motors(self, port=None, up_servo_addr=None, dn_servo_addr=None, up_stepper_addr=None,
+    #                    dn_stepper_addr=None):
+    def connect_motors(self, port=None, up_servo_addr=None,  up_stepper_addr=None,
+                           dn_stepper_addr=None):
         if port:
             if up_servo_addr:
                 self.up_servo_motor = ServoMotor('VE-UP SERVO', port, up_servo_addr)
-            if dn_servo_addr:
-                self.dn_servo_motor = ServoMotor('VE-DN SERVO', port, dn_servo_addr)
+            # if dn_servo_addr:
+            #     self.dn_servo_motor = ServoMotor('VE-DN SERVO', port, dn_servo_addr)
             if up_stepper_addr:
                 self.up_stepper_motor = StepperMotor('VE-UP STEPPER', port, up_stepper_addr)
                 self.up_stepper_motor.basic_offset = 5.90
-                self.up_stepper_motor.range = [0.0, 17.0]
+                self.up_stepper_motor.range = [0.0, 20.0]
             if dn_stepper_addr:
                 self.dn_stepper_motor = StepperMotor('VE-DN STEPPER', port, dn_stepper_addr)
                 self.dn_stepper_motor.basic_offset = 5.30
-                self.dn_stepper_motor.range = [0.0, 17.0]
+                self.dn_stepper_motor.range = [0.0, 37.0]
 
-    def set_speeds(self, up_servo_speed=None, dn_servo_speed=None, up_stepper_speed=None, dn_stepper_speed=None):
+    # def set_speeds(self, up_servo_speed=None, dn_servo_speed=None, up_stepper_speed=None, dn_stepper_speed=None):
+    def set_speeds(self, up_servo_speed=None, up_stepper_speed=None, dn_stepper_speed=None):
         if self.up_servo_motor and up_servo_speed:
             self.up_servo_motor.set_speed(up_servo_speed)
-        if self.dn_servo_motor and dn_servo_speed:
-            self.dn_servo_motor.set_speed(dn_servo_speed)
+        # if self.dn_servo_motor and dn_servo_speed:
+        #     self.dn_servo_motor.set_speed(dn_servo_speed)
         if self.up_stepper_motor and up_stepper_speed:
             self.up_stepper_motor.set_speed(up_stepper_speed)
         if self.dn_stepper_motor and dn_stepper_speed:
             self.dn_stepper_motor.set_speed(dn_stepper_speed)
 
-    def set_positions(self, up_servo_pos=None, dn_servo_pos=None, up_stepper_pos=None, dn_stepper_pos=None, rpm=100,
-                      wait=False):
+    # def set_positions(self, up_servo_pos=None, dn_servo_pos=None, up_stepper_pos=None, dn_stepper_pos=None, rpm=100,
+    #                   wait=False):
+    def set_positions(self, up_servo_pos=None, up_stepper_pos=None, dn_stepper_pos=None, rpm=100,
+                          wait=False):
         if self.up_stepper_motor and up_stepper_pos:
             self.up_stepper_motor.set_target_pos(up_stepper_pos, rpm, 1)
+            time.sleep(0.2)
         if self.dn_stepper_motor and dn_stepper_pos:
             self.dn_stepper_motor.set_target_pos(dn_stepper_pos, rpm, 1)
+            time.sleep(0.2)
 
         if wait:
             self.up_stepper_motor.wait()
             self.dn_stepper_motor.wait()
 
-    def set_stops(self, up_servo_stop=False, dn_servo_stop=False, up_stepper_stop=False, dn_stepper_stop=False):
+    # def set_stops(self, up_servo_stop=False, dn_servo_stop=False, up_stepper_stop=False, dn_stepper_stop=False):
+    def set_stops(self, up_servo_stop=False,  up_stepper_stop=False, dn_stepper_stop=False):
         if self.up_servo_motor and up_servo_stop:
             self.up_servo_motor.set_stop()
-        if self.dn_servo_motor and dn_servo_stop:
-            self.dn_servo_motor.set_stop()
+        # if self.dn_servo_motor and dn_servo_stop:
+        #     self.dn_servo_motor.set_stop()
         if self.up_stepper_motor and up_stepper_stop:
             self.up_stepper_motor.set_stop()
         if self.dn_stepper_motor and dn_stepper_stop:
@@ -474,6 +388,9 @@ class VerticalCutModule:
         return currents
 
     def get_speeds(self):
-        speeds = [0 if not self.up_servo_motor else self.up_servo_motor.get_speed(),
-                  0 if not self.dn_servo_motor else self.dn_servo_motor.get_speed()]
+        # speeds = [0 if not self.up_servo_motor else self.up_servo_motor.get_speed(),
+        #           0 if not self.dn_servo_motor else self.dn_servo_motor.get_speed()]
+        speeds = [0 if not self.up_servo_motor else self.up_servo_motor.get_speed(),0]
         return speeds
+
+

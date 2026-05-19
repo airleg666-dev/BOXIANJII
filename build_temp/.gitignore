@@ -1,0 +1,9 @@
+weights/
+dist/
+build/
+msyh.ttf
+*.zip
+*.png
+*.jpg
+*.spec
+*.pyc

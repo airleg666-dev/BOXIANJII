@@ -11,6 +11,28 @@ import numpy as np
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
 
+class DatabaseManager:
+    """SQLite 连接单例，所有 Motor 实例共享一个连接"""
+    _connection = None
+    _lock = Lock()
+
+    @classmethod
+    def get_connection(cls, db_path='./database/CableUnwrapMachine.db'):
+        if cls._connection is None:
+            with cls._lock:
+                if cls._connection is None:
+                    if not os.path.exists('./database'):
+                        os.makedirs('./database', exist_ok=True)
+                    cls._connection = sqlite3.connect(db_path, check_same_thread=False)
+        return cls._connection
+
+    @classmethod
+    def close(cls):
+        if cls._connection:
+            cls._connection.close()
+            cls._connection = None
+
+
 class SerialPortManager:
     _instances = {}
     _locks = {}
@@ -20,14 +42,15 @@ class SerialPortManager:
     def get_instance(cls, port_name, baudrate=19200):
         with cls._class_lock:
             if port_name not in cls._instances:
+                cls._locks[port_name] = Lock()
                 try:
                     timeout = 0.03 if baudrate <= 19200 else 0.01
                     ser = serial.Serial(port_name, baudrate=baudrate, timeout=timeout)
                     cls._instances[port_name] = ser
                 except Exception as e:
-                    logging.warning(f"Failed to open serial port {port_name}: {e}")
-                    cls._instances[port_name] = None
-                cls._locks[port_name] = Lock()
+                    logging.error(f"Failed to open serial port {port_name}: {e}")
+                    del cls._locks[port_name]
+                    raise
             return cls._instances[port_name], cls._locks[port_name]
 
     @classmethod
@@ -53,13 +76,17 @@ class Modbus485:
         self.addr = addr
         self._crc_module = crcmod.predefined.mkPredefinedCrcFun('modbus')
         self._logger = logging.getLogger(f'485 Module {port}:{addr}')
-        self.serial_port, self._lock = SerialPortManager.get_instance(port, baudrate)
-        if self.serial_port is None:
-            self._logger.warning('Serial Port is not opened')
-            return
+        try:
+            self.serial_port, self._lock = SerialPortManager.get_instance(port, baudrate)
+        except Exception:
+            self.serial_port = None
+            self._lock = None
+            self._logger.error(f'Serial port {port} unavailable, motor {addr} offline')
 
     def send_command(self, command: bytes, recv=True, special_addr=None) -> bytes:
-        if self.serial_port is None or not self.serial_port.is_open:
+        if self.serial_port is None or self._lock is None:
+            return bytes([])
+        if not self.serial_port.is_open:
             self._logger.warning('Serial Port is not opened')
             return bytes([])
 
@@ -82,12 +109,8 @@ class Motor:
         self._position = 0.0
         self._logger = logging.getLogger('Motor {0}'.format(motor_name))
         self._modbus485 = Modbus485(port, addr)
-        # self._modbus485 : Modbus485
-
-        if not os.path.exists('./database'):
-            os.mkdir('./database')
         self._table_name = motor_name.replace(' ', '_').replace('-', '_')
-        self._database_connection = sqlite3.connect('./database/CableUnwrapMachine.db')
+        self._database_connection = DatabaseManager.get_connection()
         self._database_cursor = self._database_connection.cursor()
         create_table_sql = f'''
         CREATE TABLE IF NOT EXISTS {self._table_name}(
@@ -101,7 +124,6 @@ class Motor:
         self._database_cursor.execute(create_table_sql)
 
     def log(self, operation: str, parameters: str, result: str, succeed: bool):
-        return
         insert_sql = f'''
         INSERT INTO {self._table_name} (operation, parameters, result, succeed)
         VALUES (?, ?, ?, ?);
@@ -235,6 +257,9 @@ class StepperMotor(Motor):
         d = 0 if pulse_count > 0 else 1
         pulse_count = abs(pulse_count)
 
+        if not isinstance(rpm, int):
+            rpm = int(rpm)
+
         command += bytes([d, 0])
         command += rpm.to_bytes(2, 'big')
         command += (pulse_count & 0xFFFF).to_bytes(4, 'big')
@@ -242,7 +267,7 @@ class StepperMotor(Motor):
         recv = self._modbus485.send_command(command)
         # self._logger.info(f'Recv form set pulse cnt:{recv.hex()}')
 
-    def set_target_pos(self, mm=0.0, rpm=100, abs_mode=0, sync=0, wait=False):
+    def set_target_pos(self, mm=0.0, rpm=200, abs_mode=0, sync=0, wait=False):
         if mm < self.range[0]:
             mm = self.range[0]
         elif mm > self.range[1]:
