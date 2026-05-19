@@ -27,14 +27,14 @@ def fix_pyqt5_plugin():
                 # 设置插件路径（指向platforms的父目录）
                 plugin_path = os.path.dirname(path)
                 os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = plugin_path
-                print(f"✅ 已自动修复 Qt 插件路径: {plugin_path}")
+                print(f"[OK] Qt plugin path fixed: {plugin_path}")
                 return True
 
-        print("⚠️ 警告: 未找到 Qt 平台插件，尝试备用方案...")
+        print("[WARN] Qt platform plugin not found, trying fallback...")
         return False
 
     except Exception as e:
-        print(f"❌ 修复失败: {e}")
+        print(f"[ERR] Fix failed: {e}")
         return False
 
 
