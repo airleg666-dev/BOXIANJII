@@ -1,8 +1,355 @@
 # 电缆处理机控制软件 — 修改指南
 
-> 基于 2026-05-19 代码审查生成，按优先级排列，每项含具体位置和修改方案。
+> 基于 2026-05-19 两轮代码审查生成，按优先级排列，每项含具体位置和修改方案。
 
 ---
+
+## 第二轮审查新增（2026-05-19，待执行）
+
+> **注意：以下全部为活跃代码，非注释代码。切勿与第一轮已删除的注释代码混淆。**
+
+---
+
+### CR-1 [P0]: Qt 对象禁止在后台上线程直接访问
+
+**文件:** `cableProcessMachine.py`
+**位置:** `_auto_process_worker()` 方法内（约 1393-1507 行）
+**原因:** `_auto_process_worker` 运行在 daemon 线程中，直接读写 Qt widget 违反 PyQt5 线程亲和规则，可能导致 segfault、死锁或未定义行为。
+
+**涉及的具体调用（全部为活跃代码）：**
+
+| 行号（约） | 调用 | 问题 |
+|-----------|------|------|
+| 1393 | `self.acq_angle_timer.stop()` | QTimer 从非 GUI 线程操作 |
+| 1395 | `self.comboBox_wire_type.currentText()` | QComboBox 从非 GUI 线程读取 |
+| 1402 | `self.doubleSpinBox_fe.value()` | QDoubleSpinBox 从非 GUI 线程读取 |
+| 1403 | `self.doubleSpinBox_cu.value()` | 同上 |
+| 1404 | `self.spinBox_wire.value()` | QSpinBox 从非 GUI 线程读取 |
+| 1504 | `self.acq_angle_timer.start()` | QTimer 从非 GUI 线程操作 |
+| 1506 | `self.pushButton_auto_process.setEnabled(True)` | QPushButton 从非 GUI 线程操作 |
+| 1507 | `self.pushButton_auto_process.setText("自动加工")` | 同上 |
+
+**修改方案：**
+
+**1. 在 `auto_process()` 入口（主线程）中预读取所有 UI 值，通过参数传入 worker：**
+
+```python
+def auto_process(self):
+    if self._auto_process_running:
+        return
+    self._auto_process_running = True
+    self._emergency_stop.clear()
+    self.pushButton_auto_process.setEnabled(False)
+    self.pushButton_auto_process.setText("加工中...")
+    
+    # 主线程预读取所有 UI 值
+    params = {
+        'wire_type': self.comboBox_wire_type.currentText(),
+        'fe_depth': self.doubleSpinBox_fe.value(),
+        'cu_depth': self.doubleSpinBox_cu.value(),
+        'wire_num': self.spinBox_wire.value(),
+    }
+    
+    self.acq_angle_timer.stop()
+    t = threading.Thread(target=self._auto_process_worker, args=(params,), daemon=True)
+    t.start()
+```
+
+**2. 修改 `_auto_process_worker` 签名，接收 params 字典：**
+
+```python
+def _auto_process_worker(self, params):
+    wire_type = params['wire_type']
+    fe_depth = params['fe_depth']
+    # ... 后续逻辑使用局部变量，不再访问 self.comboBox_xxx / self.doubleSpinBox_xxx / self.spinBox_xxx ...
+    
+    try:
+        # ... 加工逻辑不变 ...
+    finally:
+        self._auto_process_running = False
+        # UI 恢复必须通过信号或 QMetaObject.invokeMethod 回到主线程
+        self._on_process_finished()
+```
+
+**3. 新增 `_on_process_finished` 槽（在主线程执行）：**
+
+```python
+def _on_process_finished(self):
+    self.acq_angle_timer.start()
+    self.pushButton_auto_process.setEnabled(True)
+    self.pushButton_auto_process.setText("自动加工")
+```
+
+**4. Worker 中所有 `self._check_stop()` 后如需更新 UI，使用 `QMetaObject.invokeMethod` 或 `pyqtSignal`：**
+
+```python
+# 替换 worker 中的 self.label_status.setText(...) 为：
+QMetaObject.invokeMethod(
+    self.label_status, "setText", Qt.QueuedConnection,
+    Q_ARG(str, "加工完成"))
+```
+
+---
+
+### CR-2 [HIGH]: 紧急停止无法中断 `TransmitModule.move()` 内部循环
+
+**文件:** `cableProcessMachineModules.py`
+**位置:** `TransmitModule.move()` 方法（约 125-202 行）
+**原因:** `_emergency_stop` Event 只在 move() 调用前和调用后检查，move() 内部的 `while` 循环不检查该标志。若主线程发出紧急停止后 move() 仍在循环中，下一次 `set_speeds()` 可能重新启动电机。
+
+**修改方案：**
+
+**1. 给 `move()` 添加可选的 `stop_event` 参数：**
+
+```python
+def move(self, millimeter=None, transmit_time=None, wait_stable=True,
+         speed=None, stop_event=None):
+    # ... 参数处理不变 ...
+    while not stable and ticks < TIMEOUT_TICKS:
+        # 在循环顶部检查紧急停止
+        if stop_event and stop_event.is_set():
+            self.set_stops(up_servo_stop=True, dn_servo_stop=True)
+            return
+        # ... 速度计算和控制不变 ...
+```
+
+**2. 更新 `TransmitModule.set_front()` / `set_back()` 签名，传递 stop_event：**
+
+```python
+def set_front(self, speed=None, transmit_time=None, millimeter=None, stop_event=None):
+    # ... 原有逻辑 ...
+    self.move(millimeter=millimeter, ... stop_event=stop_event)
+
+def set_back(self, speed=None, transmit_time=None, millimeter=None, stop_event=None):
+    # ... 原有逻辑 ...
+    self.move(millimeter=millimeter, ... stop_event=stop_event)
+```
+
+**3. 在 `_auto_process_worker` 中所有 `move()` 调用处传入 `self._emergency_stop`。**
+
+---
+
+### CR-3 [HIGH]: `TR_RETURN_SPEED` 常量定义但未被使用
+
+**文件:** `cableProcessMachine.py`
+**位置:** 常量定义约 300 行，硬编码出现在约 1489 行
+**原因:** `TR_RETURN_SPEED = 400` 已定义但 `_auto_process_worker` 中回退速度仍使用硬编码 `400`，现场调试人员修改常量无效。
+
+**修改方案：**
+
+```python
+# 将约 1489 行的：
+self.transmitModule.move(millimeter=200, speed=400)
+# 替换为：
+self.transmitModule.move(millimeter=200, speed=TR_RETURN_SPEED)
+```
+
+---
+
+### CR-4 [HIGH]: `set_front()` / `set_back()` 毫米模式未空值检查
+
+**文件:** `cableProcessMachineModules.py`
+**位置:** `TransmitModule.set_front()` / `set_back()`（约 99-123 行）
+**原因:** `millimeter` 分支直接调用 `self.up_servo_motor.get_abs_position()`，若电机未连接（None），抛出 `AttributeError` 崩溃。
+
+**修改方案：**
+
+在 millimeter 分支入口添加空值守卫：
+
+```python
+def set_front(self, speed=None, transmit_time=None, millimeter=None, stop_event=None):
+    if millimeter is not None:
+        if self.up_servo_motor is None:
+            return
+        # ... 原有 millimeter 逻辑 ...
+```
+
+`set_back` 同理。
+
+---
+
+### CR-5 [MEDIUM]: `StepperMotor.set_pulse_cnt()` 32位脉冲被截断为 16 位
+
+**文件:** `motorBase.py`
+**位置:** `StepperMotor.set_pulse_cnt()`（约 265 行）
+**原因:** `pulse_count & 0xFFFF` 丢弃高 16 位，传入 70000 实际只发 4464。Modbus 帧已分配 4 字节字段，但数据被掩码截断。对比 `ServoMotor.set_pulse_cnt()` 正确拆分为高低 16 位。
+
+**修改方案：**
+
+```python
+# 当前代码（截断高 16 位）：
+# command += (pulse_count & 0xFFFF).to_bytes(4, 'big')
+
+# 修正为（匹配伺服电机模式，拆分为高低 16 位）：
+command += (pulse_count & 0xFFFF).to_bytes(2, 'big')
+command += (pulse_count >> 16).to_bytes(2, 'big')
+```
+
+**注意：** 同时需要调整第 255 行命令长度声明 `0x0A`（10 bytes payload）——确认拆分后帧长度是否匹配驱动器协议。
+
+---
+
+### CR-6 [MEDIUM]: 共享 SQLite 连接多游标在 WAL 模式下的隐患
+
+**文件:** `motorBase.py`
+**位置:** `DatabaseManager`（约 20-27 行）+ `Motor.__init__`（约 113-114 行）
+**原因:** 19 个 Motor 实例共享一个 `check_same_thread=False` 的连接，每个实例创建独立游标。虽然 sqlite3 C 层串行化，但一个线程的 `commit()` 可能提交另一个线程的未完成 INSERT。当前因 `acq_angle_timer` 在加工期间停止，实际并发风险低。
+
+**修改方案（三选一）：**
+
+**方案 A（最小改动）**：在 `Motor.log()` 加全局锁：
+
+```python
+_log_lock = Lock()
+
+def log(self, operation, parameters, result, succeed):
+    with Motor._log_lock:
+        self._database_cursor.execute(...)
+        self._database_connection.commit()
+```
+
+**方案 B**：启用 SQLite WAL 模式 + 每个线程独立连接：
+
+```python
+# DatabaseManager.get_connection 中：
+cls._connection.execute("PRAGMA journal_mode=WAL")
+# 改为 thread-local 连接池
+```
+
+**方案 C**：直接移除共享连接，每个 Motor 使用独立连接（WAL 模式下多连接性能良好）。
+
+---
+
+### CR-7 [MEDIUM]: CSV 编码注释与代码矛盾
+
+**文件:** `cableProcessMachine.py`
+**位置:** 约 410 行 `load_wire_types_from_csv()` 附近
+**原因:** 注释写 "Excel 保存的 CSV 通常是 gbk 编码"，但代码使用 `encoding='utf-8'`。如果从中文 Excel 导出的文件用 UTF-8 读取，会抛 `UnicodeDecodeError`。
+
+**修改方案：**
+
+采用编码自动检测回退：
+
+```python
+def _read_csv_with_fallback(filepath):
+    """尝试多种编码读取 CSV"""
+    for enc in ['utf-8-sig', 'utf-8', 'gbk']:
+        try:
+            with open(filepath, 'r', encoding=enc) as f:
+                return list(csv.DictReader(f)), enc
+        except (UnicodeDecodeError, UnicodeError):
+            continue
+    raise ValueError(f"Cannot decode {filepath}")
+```
+
+同时更新 `save_params_to_csv` 始终写入 UTF-8（保持一致）。
+
+---
+
+### CR-8 [MEDIUM]: `_auto_process_running` 标志存在 TOCTOU 竞态
+
+**文件:** `cableProcessMachine.py`
+**位置:** `auto_process()` 方法（约 1368-1370 行）
+**原因:** 检查 `_auto_process_running` 和设置 `True` 之间无锁保护。在 CPython GIL 下布尔赋值是原子的，实际极低概率触发，但模式不严谨。
+
+**修改方案：**
+
+```python
+def auto_process(self):
+    with self._auto_process_lock:
+        if self._auto_process_running:
+            return
+        self._auto_process_running = True
+    # ... 其余不变 ...
+```
+
+并在 `__init__` 中确保 `self._auto_process_lock = threading.Lock()` 已存在（第一轮已添加）。
+
+---
+
+### CR-9 [MEDIUM]: `numpy` 导入但未使用
+
+**文件:** `motorBase.py`，第 9 行
+**原因:** `import numpy as np` 无引用，增加启动耗时和硬依赖。若 numpy 不可用则整个模块无法加载（虽实际未被调用）。
+
+**修改方案：**
+
+直接删除 `import numpy as np` 一行。
+
+---
+
+### CR-10 [LOW]: `set_positions()` 和 `set_speeds()` 中零值被当作 None 跳过
+
+**文件:** `cableProcessMachineModules.py`
+**位置:** `TransmitModule.set_positions()`（约 60 行）、`VerticalCutModule.set_positions()`（约 346 行）、`RotationalCutModule.set_positions()`（约 268 行）以及各 `set_speeds()` 方法
+**原因:** 使用 `if self.xxx_stepper_motor and xxx_stepper_pos:` 判断，当目标位置/速度为 `0.0` 或 `0` 时被当作假值跳过。
+
+**修改方案：**
+
+```python
+# 将所有形如：
+if self.lft_stepper_motor and lft_stepper_pos:
+# 改为：
+if self.lft_stepper_motor is not None and lft_stepper_pos is not None:
+```
+
+共影响约 3 个 `set_positions` + 3 个 `set_speeds` 方法。
+
+---
+
+### CR-11 [LOW]: `_auto_process_worker` 中残留硬编码魔法数字
+
+**文件:** `cableProcessMachine.py`
+**位置:** `_auto_process_worker()` 方法内约 1486-1496 行
+**原因:** 以下数值仍为硬编码，应在常量区定义或从 CSV 读取：
+
+```python
+# 约 1486 行：rpm=500  → 应为常量 ROTATE_RETURN_RPM
+# 约 1489 行：speed=400 → 应为 TR_RETURN_SPEED（见 CR-3）
+# 约 1492 行：rpm=400   → 应为常量 VE_RETURN_RPM
+# 约 1496 行：lft_stepper_pos=10, mid_stepper_pos=10, rgt_stepper_pos=10, trs_stepper_pos=10
+#             → 应为常量或 CSV 参数 DEFAULT_GUIDE_RETURN_POS
+```
+
+---
+
+### CR-12 [LOW]: `ui/` 目录缺少 `__init__.py`（隐式命名空间包）
+
+**文件:** `cableProcessMachine.py`，第 54 行
+**原因:** `from ui.cableProcessMachineUIV2 import Ui_MainWindow` 依赖 Python 3 隐式命名空间包。若运行环境中 `ui` 被其他包占用，导入可能解析到错误模块。
+
+**修改方案：**
+
+在 `ui/` 目录下创建空文件 `__init__.py`：
+
+```bash
+touch c:/Users/lenovo/Desktop/BXJLS/1/ui/__init__.py
+```
+
+---
+
+### CR-13 [LOW]: `VerticalCutModule.get_speeds()` 硬编码返回 0
+
+**文件:** `cableProcessMachineModules.py`
+**位置:** `VerticalCutModule.get_speeds()`（约 393 行）
+**原因:** 返回值第二个元素恒为 `0`，无注释说明下伺服电机已被移除。
+
+**修改方案：**
+
+```python
+# 当前：
+speeds = [0 if not self.up_servo_motor else self.up_servo_motor.get_speed(), 0]
+
+# 改为（添加注释说明）：
+speeds = [
+    self.up_servo_motor.get_speed() if self.up_servo_motor else 0,
+    0,  # DN servo removed from this machine build
+]
+```
+
+---
+
+## 第一轮 (2026-05-19，已完成)
 
 ## P0-1: auto_process 移至后台线程
 

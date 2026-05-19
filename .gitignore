@@ -1,9 +1,10 @@
 weights/
 dist/
 build/
-msyh.ttf
+__pycache__/
 *.zip
 *.png
 *.jpg
 *.spec
-*.pycjg.rar
+*.pyc
+*.rar
