@@ -53,6 +53,7 @@ from PyQt5.QtCore import QTimer, Qt
 
 from ui.cableProcessMachineUIV2 import Ui_MainWindow
 from cableProcessMachineModules import *
+from motorDebugPanel import MotorDebugPanel
 
 # ========== 自定义 DoubleSpinBox，支持点击分区处理 ==========
 class CustomDoubleSpinBox(QDoubleSpinBox):
@@ -387,6 +388,22 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
         self.pushButton_set_t_9.clicked.connect(self.emergency_stop_all)
         self.pushButton_set_v_10.clicked.connect(self.emergency_stop_all)
         self.pushButton_set_r_2.clicked.connect(self.emergency_stop_all)
+
+        # ========== 用电机调试面板替换 tab_2（设备控制）==========
+        # tab_2 中的子控件直接用 setGeometry 定位，不在 layout 里，需要逐个删除
+        for child in list(self.tab_2.children()):
+            if isinstance(child, QWidget):
+                child.hide()
+                child.setParent(None)
+                child.deleteLater()
+
+        debug_layout = QVBoxLayout(self.tab_2)
+        debug_layout.setContentsMargins(2, 2, 2, 2)
+        self.motor_debug_panel = MotorDebugPanel()
+        debug_layout.addWidget(self.motor_debug_panel)
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_2), "设备调试")
+
+        self.tabWidget.currentChanged.connect(self._on_tab_changed)
 
     def load_wire_types_from_csv(self):
         # 确定 par.csv 的路径
@@ -1505,6 +1522,15 @@ class MainWindowV2(QMainWindow, Ui_MainWindow):
             self._auto_process_running = False
             self.pushButton_auto_process.setEnabled(True)
             self.pushButton_auto_process.setText("自动加工")
+
+    def _on_tab_changed(self, index):
+        """切换到设备调试 tab 时暂停主轮询，避免串口竞争"""
+        tab_text = self.tabWidget.tabText(index)
+        if tab_text == "设备调试":
+            self.acq_angle_timer.stop()
+        else:
+            if not self.acq_angle_timer.isActive() and not self._auto_process_running:
+                self.acq_angle_timer.start(3000)
 
 
 
